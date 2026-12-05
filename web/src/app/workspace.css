@@ -6014,3 +6014,58 @@ a.ws-list-row:hover {
 .ws-doclab-privacy > div { min-width: 0; }
 .ws-doclab-privacy p { margin: 0.35rem 0 0; opacity: 0.8; overflow-wrap: anywhere; }
 .ws-doclab-privacy-types { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.4rem; }
+
+/* ---- Sidebar toggles (desktop) -------------------------------------------
+   Menu button: hide/show the whole sidebar. Panel button: icon-only rail.
+   Below 1080px the sidebar is a drawer and these rules do not apply. */
+@media (min-width: 1081px) {
+  .ws-shell {
+    transition: grid-template-columns 200ms var(--ws-ease);
+  }
+
+  .ws-shell.is-sidebar-hidden {
+    grid-template-columns: 0 minmax(0, 1fr);
+  }
+
+  .ws-shell.is-sidebar-hidden > .ws-sidebar {
+    visibility: hidden;
+    border-right: 0;
+  }
+
+  .ws-shell.is-collapsed:not(.is-sidebar-hidden) {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+
+  .ws-shell.is-collapsed .ws-sidebar-inner {
+    padding-inline: 10px;
+  }
+
+  .ws-shell.is-collapsed .ws-brand {
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  .ws-shell.is-collapsed .ws-brand-copy,
+  .ws-shell.is-collapsed .ws-brand-status,
+  .ws-shell.is-collapsed .ws-nav-link .ws-truncate,
+  .ws-shell.is-collapsed .ws-nav-count,
+  .ws-shell.is-collapsed .ws-env,
+  .ws-shell.is-collapsed .ws-sidebar-enforce > span {
+    display: none;
+  }
+
+  .ws-shell.is-collapsed .ws-nav-label {
+    visibility: hidden;
+    height: 6px;
+    overflow: hidden;
+  }
+
+  .ws-shell.is-collapsed .ws-nav-link {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .ws-shell.is-collapsed .ws-sidebar-enforce {
+    justify-content: center;
+  }
+}

@@ -88,6 +88,15 @@ function WorkspaceShellInner({ children }: { children: ReactNode }) {
     setSignOutOpen,
   } = useSession();
   const [open, setOpen] = useState(false);
+  // Desktop only: the menu button hides the whole sidebar for a full-width view.
+  const [sidebarHidden, setSidebarHidden] = useState(false);
+  const toggleNavigation = () => {
+    if (window.matchMedia("(max-width: 1080px)").matches) {
+      setOpen((value) => !value);
+    } else {
+      setSidebarHidden((value) => !value);
+    }
+  };
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [hash, setHash] = useState("");
@@ -192,7 +201,13 @@ function WorkspaceShellInner({ children }: { children: ReactNode }) {
         Skip to workspace content
       </a>
 
-        <div className="ws-shell">
+        <div
+          className={cn(
+            "ws-shell",
+            collapsed && "is-collapsed",
+            sidebarHidden && "is-sidebar-hidden",
+          )}
+        >
           <aside
             id="workspace-navigation"
             ref={asideRef}
@@ -236,6 +251,7 @@ function WorkspaceShellInner({ children }: { children: ReactNode }) {
                           href={item.href}
                           className={cn("ws-nav-link", isActive && "is-active")}
                           aria-current={isActive ? "page" : undefined}
+                          title={collapsed ? item.label : undefined}
                           onClick={() => setOpen(false)}
                         >
                           <span className="ws-nav-icon">
@@ -342,8 +358,12 @@ function WorkspaceShellInner({ children }: { children: ReactNode }) {
                 <button
                   type="button"
                   className="ws-icon-btn ws-collapse-button"
-                  onClick={() => setCollapsed((value) => !value)}
+                  onClick={() => {
+                    setSidebarHidden(false);
+                    setCollapsed((value) => !value);
+                  }}
                   aria-expanded={!collapsed}
+                  title={collapsed ? "Expand sidebar" : "Collapse sidebar to icons"}
                   aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
                 >
                   <PanelLeft className="h-4 w-4" aria-hidden="true" />
@@ -351,10 +371,11 @@ function WorkspaceShellInner({ children }: { children: ReactNode }) {
                 <button
                   type="button"
                   className="ws-icon-btn ws-menu-button"
-                  onClick={() => setOpen((value) => !value)}
-                  aria-expanded={open}
+                  onClick={toggleNavigation}
+                  aria-expanded={open || !sidebarHidden}
                   aria-controls="workspace-navigation"
-                  aria-label={open ? "Close navigation" : "Open navigation"}
+                  aria-label={open ? "Close navigation" : sidebarHidden ? "Show navigation" : "Hide navigation"}
+                  title={sidebarHidden ? "Show navigation" : "Hide navigation"}
                 >
                   {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
                 </button>

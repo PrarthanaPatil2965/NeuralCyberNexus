@@ -10,6 +10,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { PUBLIC_HOME } from "@/lib/feature-scope";
 import {
   adminLogin,
   adminLogout,
@@ -112,8 +113,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     } catch {
       // Logging out is best-effort: the cookie may already be gone.
     }
-    // The server-side session is gone; the console needs a new sign-in.
-    router.replace("/login");
+    // The server-side session is gone: back to the public analyzer.
+    router.replace(PUBLIC_HOME);
     router.refresh();
   }, [router]);
 
