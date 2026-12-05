@@ -12,7 +12,21 @@ steps. Engine: [agentshield/phishing.py](../agentshield/phishing.py).
   extracted per message. The public proxy also caps the request body at
   64 KB.
 - Languages covered by the indicators: English, Hindi, Hinglish (romanised
-  Hindi) and Kannada. Results are shown in English or Hindi.
+  Hindi) and Kannada. **Detection** in other languages is not covered.
+- **Display languages:** English and Hindi (hand-written), plus Bengali,
+  Gujarati and Kannada. The extra three are machine-translated from the English with Sarvam AI
+  (`sarvam-translate:v1`) by `scripts/translate_ui_sarvam.py`:
+  - **What is translated:** only the product's own fixed text (interface,
+    warning-sign explanations, summaries, safe steps, recovery checklist).
+    It is translated once, offline, and checked into
+    `web/src/components/phishing/i18n/`.
+  - **No user message is ever sent to Sarvam**, and the deployed site makes
+    no Sarvam calls and holds no Sarvam key.
+  - **Checks:** a translation that loses a placeholder (`{brand}`), a
+    number or a web address is retried and otherwise kept in English.
+  - **Not reviewed** by native speakers; the page shows a notice in these
+    languages. Quoted evidence (the matched phrase, brand or domain) stays
+    as written in the message.
 - Submitted text is treated as data. It is pattern-matched, never executed
   or followed.
 

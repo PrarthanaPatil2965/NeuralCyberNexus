@@ -88,6 +88,13 @@ English, Hindi, Hinglish and Kannada patterns are covered, including
 negations like "OTP kisi ko mat batana" and "किसी के साथ OTP साझा न करें".
 "नहीं तो" ("otherwise") is correctly treated as a threat, not a negation.
 
+The page can be read in 5 languages. English and Hindi are hand-written.
+Bengali, Gujarati and Kannada are machine-translated from our English text with Sarvam AI. They
+were translated once and offline, they are not reviewed by native speakers,
+and the page says so. No user message goes to Sarvam. Reading a language is
+not the same as detecting scams written in it: detection still covers only
+the four languages above.
+
 **Do you store messages?**
 
 The analyzer does not store submitted text: the gateway's phishing route

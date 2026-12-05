@@ -1,4 +1,8 @@
-/** Interface strings for the phishing checker, English and Hindi. */
+/**
+ * Interface strings for the phishing checker, English and Hindi (both
+ * hand-written). Other Indian languages are machine-translated from the
+ * English below into ./i18n/<code>.json by scripts/translate_ui_sarvam.py.
+ */
 export type Lang = "en" | "hi";
 
 export const UI = {
@@ -41,6 +45,7 @@ export const UI = {
     legit: "Genuine",
     email: "Email",
     language: "Language",
+    mtNote: "Machine-translated from English with Sarvam AI and not reviewed by a native speaker. If anything is unclear, switch to English.",
     simple: "Explain simply",
     emptyTitle: "Nothing checked yet",
     emptyBody: "Paste a message above or tap an example. You will get a verdict, the top reasons, and safe next steps.",
@@ -131,6 +136,7 @@ export const UI = {
     legit: "असली",
     email: "ईमेल",
     language: "भाषा",
+    mtNote: "अंग्रेज़ी से Sarvam AI द्वारा मशीन-अनुवादित; किसी मूल वक्ता ने जाँचा नहीं है। कुछ साफ़ न हो तो अंग्रेज़ी चुनें।",
     simple: "आसान भाषा में",
     emptyTitle: "अभी कुछ नहीं जाँचा गया",
     emptyBody: "ऊपर मैसेज पेस्ट करें या कोई उदाहरण चुनें। आपको फ़ैसला, मुख्य कारण और सुरक्षित अगले कदम मिलेंगे।",

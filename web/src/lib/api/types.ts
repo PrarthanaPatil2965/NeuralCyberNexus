@@ -643,6 +643,8 @@ export interface PhishingFinding {
   reason_hi: string;
   simple: string;
   simple_hi: string;
+  /** Placeholder values used in the reason, for translated templates. */
+  values?: Record<string, string>;
   phrase: string;
   source: "message" | "url";
   start: number;
@@ -666,6 +668,8 @@ export type PhishingScamType =
   | "generic";
 
 export interface PhishingStep {
+  /** Stable id (e.g. "pause", "scam:kyc_update") for translated wording. */
+  id?: string;
   title: string;
   detail: string;
   title_hi: string;

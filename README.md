@@ -15,7 +15,7 @@ latest commit. To see exactly this source, [run it locally](#run-it-locally).
 
 **Paste a suspicious SMS, WhatsApp message, email or link. Get a clear
 risk level, the warning signs explained in plain language, and safe next
-steps, in English or Hindi.**
+steps, in English, Hindi, Bengali, Gujarati or Kannada.**
 
 | PS 01 asks for | Where it is |
 | --- | --- |
@@ -41,8 +41,11 @@ changes, prize / lottery messages and "digital arrest" calls.
   - a one-sentence summary;
   - the top 3 reasons;
   - safe next steps.
-- **English / हिंदी toggle and "Explain simply" mode.** Detection covers
-  English, Hindi, Hinglish and Kannada.
+- **5 languages and an "Explain simply" mode.** English and Hindi are
+  hand-written. Bengali, Gujarati and Kannada are machine-translated from the English with
+  Sarvam AI (once, offline, product text only; not reviewed by native
+  speakers, and the page says so). Detection covers English, Hindi,
+  Hinglish and Kannada.
 - **Defanged links.** For example `hxxps://sbi-kyc[.]in`. Links are never
   clickable and have a copy button.
 - **"I already clicked, paid or shared an OTP" checklist:**

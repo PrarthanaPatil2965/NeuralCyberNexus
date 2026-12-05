@@ -23,7 +23,7 @@ import type {
   PhishingLinkAnalysis,
 } from "@/lib/api/types";
 import { PHISHING_SAMPLES, type PhishingSample } from "./samples";
-import { RECOVERY, UI, type Lang } from "./ui-text";
+import { LANGUAGES, isLang, loadPack, makeTexts, type Lang, type TextPack, type Texts } from "./languages";
 
 const MAX_MESSAGE = 12_000;
 const MAX_URL = 2_048;
@@ -132,11 +132,6 @@ function renderSegments(segments: Segment[]): ReactNode[] {
   });
 }
 
-function reasonText(finding: PhishingFinding, lang: Lang, simple: boolean): string {
-  if (lang === "hi") return (simple ? finding.simple_hi : finding.reason_hi) || finding.reason;
-  return (simple ? finding.simple : finding.reason) || finding.reason;
-}
-
 const STORE_EVENT = "pc-store";
 
 function subscribeStore(callback: () => void): () => void {
@@ -184,8 +179,8 @@ function useStoredToggle<T extends string | boolean>(key: string, initial: T): [
  * rendered as plain text (no HTML), and the gateway has already validated the
  * shape and stripped control and bidi characters.
  */
-function SecondOpinionCard({ lang, opinion }: { lang: Lang; opinion: PhishingSecondOpinion }) {
-  const t = UI[lang];
+function SecondOpinionCard({ tx, opinion }: { tx: Texts; opinion: PhishingSecondOpinion }) {
+  const t = tx.t;
   const from = opinion.provider_name ? t.soFrom.replaceAll("{provider}", opinion.provider_name) : "";
   if (opinion.status !== "ok" || !opinion.verdict) {
     return (
@@ -241,7 +236,10 @@ interface LlmStatus {
 }
 
 export function PhishingChecker({ endpoint, heading = "page", llmStatusEndpoint }: PhishingCheckerProps) {
-  const [lang, setLang] = useStoredToggle<Lang>("pc-lang", "en");
+  const [storedLang, setLang] = useStoredToggle<string>("pc-lang", "en");
+  const lang: Lang = isLang(storedLang) ? storedLang : "en";
+  // Machine-translated languages load their own file on first use.
+  const [pack, setPack] = useState<{ lang: Lang; pack: TextPack | null } | null>(null);
   const [simple, setSimple] = useStoredToggle<boolean>("pc-simple", false);
   const [input, setInput] = useState("");
   const [live, setLive] = useState(false);
@@ -258,9 +256,21 @@ export function PhishingChecker({ endpoint, heading = "page", llmStatusEndpoint 
   const inFlight = useRef<AbortController | null>(null);
   const resultRef = useRef<HTMLDivElement | null>(null);
   const inputId = useId();
-  const t = UI[lang];
+  const tx = makeTexts(lang, pack?.lang === lang ? pack.pack : null);
+  const t = tx.t;
 
   useEffect(() => () => inFlight.current?.abort(), []);
+
+  useEffect(() => {
+    if (lang === "en" || lang === "hi") return;
+    let live = true;
+    loadPack(lang)
+      .then((loaded) => live && setPack({ lang, pack: loaded }))
+      .catch(() => live && setPack({ lang, pack: null }));
+    return () => {
+      live = false;
+    };
+  }, [lang]);
 
   useEffect(() => {
     if (!llmStatusEndpoint) return;
@@ -376,7 +386,7 @@ export function PhishingChecker({ endpoint, heading = "page", llmStatusEndpoint 
         .filter((f): f is PhishingFinding => Boolean(f))
         .slice(0, 3)
     : [];
-  const summary = result ? (lang === "hi" ? result.summary_hi : result.summary) : "";
+  const summary = result ? tx.summary(result) : "";
   const headline = result ? t.levels[level] : "";
   const steps = result?.safe_next_steps ?? [];
 
@@ -386,13 +396,21 @@ export function PhishingChecker({ endpoint, heading = "page", llmStatusEndpoint 
         <div>
           {heading === "page" ? <h1>{t.title}</h1> : <h2>{t.title}</h2>}
           <p>{t.lede}</p>
+          {tx.machine ? <p className="pc-mt-note">{t.mtNote}</p> : null}
         </div>
         <div className="pc-toggles">
-          <div className="pc-seg" role="group" aria-label={t.language}>
+          <label className="pc-seg pc-lang">
             <Languages aria-hidden="true" />
-            <button type="button" aria-pressed={lang === "en"} onClick={() => setLang("en")}>EN</button>
-            <button type="button" aria-pressed={lang === "hi"} onClick={() => setLang("hi")} lang="hi">हिं</button>
-          </div>
+            <span className="pc-sr">{t.language}</span>
+            <select value={lang} onChange={(e) => setLang(e.target.value)}>
+              {LANGUAGES.map((option) => (
+                <option key={option.code} value={option.code} lang={option.code}>
+                  {option.name}
+                  {option.code !== "en" ? ` (${option.english})` : ""}
+                </option>
+              ))}
+            </select>
+          </label>
           <label className="pc-switch">
             <input type="checkbox" checked={simple} onChange={(e) => setSimple(e.target.checked)} />
             <Sparkles aria-hidden="true" />
@@ -451,7 +469,7 @@ export function PhishingChecker({ endpoint, heading = "page", llmStatusEndpoint 
           {PHISHING_SAMPLES.map((sample) => (
             <button key={sample.id} type="button" className={`pc-chip is-${sample.kind}`} onClick={() => chooseSample(sample)}>
               <span className="pc-chip-kind">{sample.kind === "scam" ? t.scam : sample.kind === "legit" ? t.legit : t.email}</span>
-              {lang === "hi" ? sample.label_hi : sample.label}
+              {tx.sample(sample)}
             </button>
           ))}
         </div>
@@ -474,7 +492,7 @@ export function PhishingChecker({ endpoint, heading = "page", llmStatusEndpoint 
                 onClick={() => void runDemo(demo.id)}
               >
                 <span className="pc-chip-kind">AI</span>
-                {lang === "hi" ? demo.label_hi : demo.label}
+                {tx.demo(demo)}
               </button>
             ))}
           </div>
@@ -484,7 +502,7 @@ export function PhishingChecker({ endpoint, heading = "page", llmStatusEndpoint 
       <button type="button" className="pc-acted-toggle" aria-expanded={acted} onClick={() => setActed(!acted)}>
         <LifeBuoy aria-hidden="true" /> {t.actedButton}
       </button>
-      {acted ? <Recovery lang={lang} /> : null}
+      {acted ? <Recovery tx={tx} /> : null}
 
       <div className="pc-status" aria-live="polite" role="status">
         {status === "loading" ? (
@@ -538,7 +556,7 @@ export function PhishingChecker({ endpoint, heading = "page", llmStatusEndpoint 
               <ol className="pc-reasons">
                 {topFindings.map((f) => (
                   <li key={f.key}>
-                    <span>{reasonText(f, lang, simple)}</span>
+                    <span>{tx.reason(f, simple)}</span>
                     {!simple && f.phrase ? <q>{f.source === "url" || /^https?:/i.test(f.phrase) ? defang(f.phrase) : defangText(f.phrase, result.links)}</q> : null}
                   </li>
                 ))}
@@ -549,12 +567,15 @@ export function PhishingChecker({ endpoint, heading = "page", llmStatusEndpoint 
 
             <h3>{t.stepsTitle}</h3>
             <ol className="pc-steps">
-              {(simple ? steps.slice(0, 3) : steps).map((step) => (
-                <li key={step.title}>
-                  <strong>{lang === "hi" ? step.title_hi : step.title}</strong>
-                  {!simple ? <p>{lang === "hi" ? step.detail_hi : step.detail}</p> : null}
-                </li>
-              ))}
+              {(simple ? steps.slice(0, 3) : steps).map((step) => {
+                const shown = tx.step(step);
+                return (
+                  <li key={step.id ?? step.title}>
+                    <strong>{shown.title}</strong>
+                    {!simple ? <p>{shown.detail}</p> : null}
+                  </li>
+                );
+              })}
             </ol>
 
             <div className="pc-verdict-actions">
@@ -574,10 +595,10 @@ export function PhishingChecker({ endpoint, heading = "page", llmStatusEndpoint 
           </article>
 
           {result.second_opinion && result.second_opinion.status !== "not_requested" ? (
-            <SecondOpinionCard lang={lang} opinion={result.second_opinion} />
+            <SecondOpinionCard tx={tx} opinion={result.second_opinion} />
           ) : null}
 
-          {agent ? <AgentPanel lang={lang} result={result} agent={agent} /> : null}
+          {agent ? <AgentPanel tx={tx} result={result} agent={agent} /> : null}
 
           {!simple ? (
             <details className="pc-details" open={result.findings.length > 0 && result.findings.length <= 6}>
@@ -587,7 +608,7 @@ export function PhishingChecker({ endpoint, heading = "page", llmStatusEndpoint 
                 {result.findings.map((f) => (
                   <li key={f.key}>
                     <span className="pc-points">+{f.points}</span>
-                    <span>{reasonText(f, lang, false)}</span>
+                    <span>{tx.reason(f, false)}</span>
                   </li>
                 ))}
               </ul>
@@ -619,20 +640,20 @@ export function PhishingChecker({ endpoint, heading = "page", llmStatusEndpoint 
           ) : null}
 
           <p className="pc-disclaimer">{t.disclaimer}</p>
-          <PrintReport result={result} lang={lang} />
+          <PrintReport result={result} tx={tx} />
         </div>
       ) : null}
     </div>
   );
 }
 
-function Recovery({ lang }: { lang: Lang }) {
-  const t = UI[lang];
+function Recovery({ tx }: { tx: Texts }) {
+  const t = tx.t;
   return (
     <section className="pc-recovery" aria-label={t.actedTitle}>
       <h2>{t.actedTitle}</h2>
       <ol>
-        {RECOVERY[lang].map((item) => (
+        {tx.recovery.map((item) => (
           <li key={item.title}>
             <label>
               <input type="checkbox" />
@@ -645,8 +666,8 @@ function Recovery({ lang }: { lang: Lang }) {
   );
 }
 
-function AgentPanel({ lang, result, agent }: { lang: Lang; result: PhishingAnalysisResponse; agent: AgentCheck }) {
-  const t = UI[lang];
+function AgentPanel({ tx, result, agent }: { tx: Texts; result: PhishingAnalysisResponse; agent: AgentCheck }) {
+  const t = tx.t;
   const action = result.agent_action;
   const decision = agent.decision?.toLowerCase();
   const label = decision === "deny" ? t.agentDeny : decision === "require_approval" ? t.agentApproval : decision === "allow" ? t.agentAllow : "";
@@ -671,19 +692,19 @@ function AgentPanel({ lang, result, agent }: { lang: Lang; result: PhishingAnaly
   );
 }
 
-function PrintReport({ result, lang }: { result: PhishingAnalysisResponse; lang: Lang }) {
-  const t = UI[lang];
+function PrintReport({ result, tx }: { result: PhishingAnalysisResponse; tx: Texts }) {
+  const t = tx.t;
   const reasons = result.findings.slice(0, 6);
   return (
     <section className="pc-print" aria-hidden="true">
       <h1>{t.title}</h1>
-      <p>{new Date(result.analyzed_at).toLocaleString(lang === "hi" ? "hi-IN" : "en-IN")}</p>
+      <p>{new Date(result.analyzed_at).toLocaleString(tx.locale)}</p>
       <h2>{t.levels[result.risk_level]} · {t.score} {result.risk_score}/100</h2>
       {result.scam_type !== "none" ? <p>{t.scamType}: {t.scamTypes[result.scam_type] ?? result.scam_type}</p> : null}
       <p>{result.summary}</p>
-      <p lang="hi">{result.summary_hi}</p>
+      {tx.lang !== "en" ? <p lang={tx.lang}>{tx.summary(result)}</p> : null}
       <h3>{t.whyTitle}</h3>
-      <ul>{reasons.map((f) => <li key={f.key}>{reasonText(f, lang, false)}</li>)}</ul>
+      <ul>{reasons.map((f) => <li key={f.key}>{tx.reason(f, false)}</li>)}</ul>
       {result.links.length ? (
         <>
           <h3>{t.linksTitle}</h3>
@@ -691,9 +712,14 @@ function PrintReport({ result, lang }: { result: PhishingAnalysisResponse; lang:
         </>
       ) : null}
       <h3>{t.stepsTitle}</h3>
-      <ol>{result.safe_next_steps.map((s) => <li key={s.title}>{lang === "hi" ? s.title_hi : s.title}: {lang === "hi" ? s.detail_hi : s.detail}</li>)}</ol>
+      <ol>
+        {result.safe_next_steps.map((s) => {
+          const shown = tx.step(s);
+          return <li key={s.id ?? s.title}>{shown.title}: {shown.detail}</li>;
+        })}
+      </ol>
       <h3>{t.actedTitle}</h3>
-      <ol>{RECOVERY[lang].map((r) => <li key={r.title}>{r.title}: {r.detail}</li>)}</ol>
+      <ol>{tx.recovery.map((r) => <li key={r.title}>{r.title}: {r.detail}</li>)}</ol>
       <h3>Message</h3>
       <pre>{renderSegments(segmentText(result))}</pre>
       <p>{t.disclaimer}</p>

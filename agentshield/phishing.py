@@ -574,6 +574,9 @@ def _add_finding(
             "reason_hi": words["hi"],
             "simple": words["simple"],
             "simple_hi": words["simple_hi"],
+            # Placeholder values, so the UI can fill translated templates
+            # (the same values already appear in the English reason).
+            "values": {name: str(value) for name, value in (values or {}).items()},
             "phrase": phrase[:320],
             "source": source,
             "start": start,
@@ -1380,15 +1383,17 @@ def _confidence(score: int, hard_stop: bool, categories: int) -> str:
 
 
 def _safe_steps(scam: str, keys: set[str], categories: set[str], level: str) -> list[dict[str, str]]:
+    # Each step carries a stable id so the UI can show a translated version.
     steps: list[dict[str, str]] = []
     if scam in _text.SCAM_STEPS:
-        steps.append(dict(_text.SCAM_STEPS[scam]))
-    steps.extend([dict(_text.STEP_PAUSE), dict(_text.STEP_CODES), dict(_text.STEP_VERIFY)])
+        steps.append({"id": f"scam:{scam}", **_text.SCAM_STEPS[scam]})
+    steps.extend([{"id": "pause", **_text.STEP_PAUSE}, {"id": "codes", **_text.STEP_CODES},
+                  {"id": "verify", **_text.STEP_VERIFY}])
     if categories & {"financial_request", "impersonation", "bec", "fee", "upi", "qr", "payment_destination", "untraceable_payment"}:
-        steps.append(dict(_text.STEP_PAYMENT))
+        steps.append({"id": "payment", **_text.STEP_PAYMENT})
     if level in {"high", "critical"}:
-        steps.append(dict(_text.STEP_REPORT))
-    steps.append(dict(_text.STEP_ALREADY_ACTED))
+        steps.append({"id": "report", **_text.STEP_REPORT})
+    steps.append({"id": "already_acted", **_text.STEP_ALREADY_ACTED})
     return steps
 
 

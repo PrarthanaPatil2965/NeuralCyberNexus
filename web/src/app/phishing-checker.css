@@ -849,3 +849,43 @@
   background: var(--as-ink);
   color: var(--as-cream);
 }
+
+/* Language picker (English, Hindi and machine-translated Indian languages) */
+.pc-lang {
+  position: relative;
+  cursor: pointer;
+}
+
+.pc-lang svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.pc-lang select {
+  min-height: 36px;
+  max-width: 13rem;
+  padding: 0 10px 0 6px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--as-ink);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.pc-lang:focus-within {
+  outline: 2px solid var(--as-navy);
+  outline-offset: 2px;
+}
+
+.pc-lang select:focus {
+  outline: none;
+}
+
+.pc-mt-note {
+  margin: 6px 0 0;
+  font-size: 0.8rem;
+  opacity: 0.75;
+}

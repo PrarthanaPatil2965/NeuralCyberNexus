@@ -629,3 +629,14 @@ def test_how_it_works_example_matches_engine():
     }
     assert sum(points.values()) == 191
     assert (result["risk_score"], result["risk_level"], result["scam_type"]) == (100, "critical", "kyc_update")
+
+
+# ------------------------------------------------------- translation hooks
+
+def test_steps_and_findings_carry_ids_for_translations():
+    result = run(HIGH_MESSAGES[0])
+    ids = [step["id"] for step in result["safe_next_steps"]]
+    assert len(ids) == len(set(ids)) and "pause" in ids and "already_acted" in ids
+    assert all(isinstance(f["values"], dict) for f in result["findings"])
+    for finding in result["findings"]:
+        assert all(isinstance(v, str) for v in finding["values"].values())
