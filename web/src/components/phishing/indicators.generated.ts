@@ -419,6 +419,26 @@ export const INDICATOR_SET: {
       "detailHi": "डोमेन .xyz पर खत्म होता है, जो सस्ता है और अक्सर अस्थायी ठगी वाली साइटों में इस्तेमाल होता है। सिर्फ़ इससे ठगी साबित नहीं होती।"
     },
     {
+      "key": "tunnel_host",
+      "group": "link",
+      "points": 24,
+      "hardStop": false,
+      "title": "A temporary link to someone's own computer. Do not open it.",
+      "titleHi": "किसी के अपने कंप्यूटर का अस्थायी लिंक। इसे न खोलें।",
+      "detail": "The link goes through a tunnel or dynamic-DNS service (sites.google.com) that points at someone's own computer. Real banks and companies never send these links.",
+      "detailHi": "यह लिंक एक टनल या डायनेमिक-DNS सेवा (sites.google.com) से होकर किसी के अपने कंप्यूटर तक जाता है। असली बैंक या कंपनियाँ ऐसे लिंक कभी नहीं भेजतीं।"
+    },
+    {
+      "key": "random_subdomain",
+      "group": "link",
+      "points": 18,
+      "hardStop": false,
+      "title": "A random-looking site name on free hosting. Likely a fake page.",
+      "titleHi": "मुफ़्त होस्टिंग पर बेतरतीब नाम वाली साइट। शायद नकली पेज।",
+      "detail": "The site name ({label}) looks machine-generated and sits on free hosting, next to a login page or a brand name. Phishing kits create names like this in bulk.",
+      "detailHi": "साइट का नाम ({label}) मशीन से बना लगता है और मुफ़्त होस्टिंग पर है, साथ में लॉगिन पेज या ब्रांड का नाम है। फ़िशिंग किट ऐसे नाम थोक में बनाती हैं।"
+    },
+    {
       "key": "free_hosting",
       "group": "link",
       "points": 8,

@@ -313,7 +313,12 @@ _SUSPICIOUS_TLDS = (".top", ".xyz", ".click", ".icu", ".vip", ".shop", ".live", 
 _FREE_HOSTING = (
     "pages.dev", "github.io", "weebly.com", "firebaseapp.com", "web.app",
     "vercel.app", "netlify.app", "blogspot.com", "wixsite.com",
+    "workers.dev", "r2.dev", "glitch.me", "repl.co", "replit.app", "000webhostapp.com",
+    "onrender.com", "herokuapp.com", "surge.sh",
 )
+# Tunnels / dynamic DNS point at someone's own computer; also treated as free hosting.
+_TUNNEL_HOSTS = ("ngrok-free.app", "ngrok.io", "ngrok.app", "trycloudflare.com", "duckdns.org")
+_FREE_HOSTING += _TUNNEL_HOSTS
 # Bulk-mail bounce domains: a Return-Path here is normal, not spoofing.
 _BULK_RETURN_PATHS = (
     "amazonses.com", "sendgrid.net", "mcsv.net", "mailchimpapp.net", "sparkpostmail.com",
@@ -454,6 +459,16 @@ def _registered_domain(host: str) -> str:
     if suffix2 in _FREE_HOSTING and len(labels) >= 3:
         return ".".join(labels[-3:])
     return suffix2
+
+
+def _looks_random(label: str) -> bool:
+    """Machine-made label: 6+ chars mixing 2+ digits with 2+ letters
+    ("a1b2c3", "kq3z8w1p"), or a 5+ consonant run with no vowel nearby."""
+    if len(label) < 6:
+        return False
+    digits = sum(ch.isdigit() for ch in label)
+    letters = sum(ch.isalpha() for ch in label)
+    return (digits >= 2 and letters >= 2) or bool(re.search(r"[bcdfghjklmnpqrstvwxz]{5,}", label))
 
 
 def _is_official_host(host: str, brand: str) -> bool:
@@ -831,6 +846,8 @@ def _url_findings(
     if free_host and host != free_host:
         if brand:
             flag("free_hosting_brand", "domain_reputation", 20, brand=brand, host=free_host)
+        elif free_host in _TUNNEL_HOSTS:
+            flag("tunnel_host", "domain_reputation", 24, host=free_host)
         else:
             flag("free_hosting", "domain_reputation", 8, host=free_host)
     if len(host.split(".")) >= 5:
@@ -849,6 +866,12 @@ def _url_findings(
         path_brand = next((b for b in _OFFICIAL_DOMAINS if re.search(rf"(?:^|[/_.-]){b}(?:$|[/_.-])", path)), None)
         if path_brand:
             flag("brand_in_path", "domain_spoofing", 15, brand=path_brand)
+    # Throwaway kit names on free/tunnel hosting ("a1b2c3.ngrok-free.app/login")
+    # count only with a login path or a brand word, so a random preview URL alone stays quiet.
+    if free_host and host != free_host and _looks_random(host.split(".", 1)[0]):
+        brand_word = brand or next((b for b in _OFFICIAL_DOMAINS if len(b) >= 3 and b in path), None)
+        if brand_word or _CREDENTIAL_PATH_RE.search(path or "/"):
+            flag("random_subdomain", "url_obfuscation", 18, label=host.split(".", 1)[0][:40])
     # A login-looking path only adds weight when the host is already odd.
     if signal_names and not official and _CREDENTIAL_PATH_RE.search(path or "/"):
         flag("credential_path", "url_obfuscation", 8, path=path[:60])

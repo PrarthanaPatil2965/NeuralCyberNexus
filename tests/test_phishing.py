@@ -148,7 +148,18 @@ URL_RULE_SAMPLES = {
     "credential_path": "http://plain-site.com/login",
     "deceptive_domain_words": "https://kyc-update-now.com/",
     "brand_in_path": "https://random-site.com/sbi/",
+    "tunnel_host": "https://demo.trycloudflare.com/",
+    "random_subdomain": "https://x7k2q9.pages.dev/login",
 }
+
+
+def test_random_tunnel_login_url_is_high():
+    assert run(url="https://a1b2c3.ngrok-free.app/login")["risk_score"] >= 50
+
+
+@pytest.mark.parametrize("url", ["https://www.google.com", "https://onlinesbi.sbi/", "https://myapp-3f8a9c2.vercel.app/"])
+def test_known_good_and_plain_preview_urls_stay_low(url):
+    assert run(url=url)["risk_level"] == "low"
 
 
 @pytest.mark.parametrize("key,url", sorted(URL_RULE_SAMPLES.items()))

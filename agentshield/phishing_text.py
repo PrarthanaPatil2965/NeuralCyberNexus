@@ -244,6 +244,18 @@ EXPLAIN: dict[str, dict[str, str]] = {
         "simple": "An unusual website ending ({tld}).",
         "simple_hi": "असामान्य वेबसाइट एंडिंग ({tld})।",
     },
+    "tunnel_host": {
+        "en": "The link goes through a tunnel or dynamic-DNS service ({host}) that points at someone's own computer. Real banks and companies never send these links.",
+        "hi": "यह लिंक एक टनल या डायनेमिक-DNS सेवा ({host}) से होकर किसी के अपने कंप्यूटर तक जाता है। असली बैंक या कंपनियाँ ऐसे लिंक कभी नहीं भेजतीं।",
+        "simple": "A temporary link to someone's own computer. Do not open it.",
+        "simple_hi": "किसी के अपने कंप्यूटर का अस्थायी लिंक। इसे न खोलें।",
+    },
+    "random_subdomain": {
+        "en": "The site name ({label}) looks machine-generated and sits on free hosting, next to a login page or a brand name. Phishing kits create names like this in bulk.",
+        "hi": "साइट का नाम ({label}) मशीन से बना लगता है और मुफ़्त होस्टिंग पर है, साथ में लॉगिन पेज या ब्रांड का नाम है। फ़िशिंग किट ऐसे नाम थोक में बनाती हैं।",
+        "simple": "A random-looking site name on free hosting. Likely a fake page.",
+        "simple_hi": "मुफ़्त होस्टिंग पर बेतरतीब नाम वाली साइट। शायद नकली पेज।",
+    },
     "free_hosting": {
         "en": "The site is hosted on a free website builder ({host}) where anyone can publish a page in minutes.",
         "hi": "साइट एक मुफ़्त वेबसाइट बिल्डर ({host}) पर है, जहाँ कोई भी मिनटों में पेज बना सकता है।",
