@@ -6,7 +6,8 @@
 #     AGENTSHIELD_API_KEY=... scripts/smoke.sh
 #
 # Checks: gateway /health (if GATEWAY_URL is set), the public /analyze page,
-# the public analyze proxy (scam -> high/critical, genuine -> low), and the
+# the public analyze proxy (scam -> high/critical, genuine -> low), the
+# phone-mode /api/public/sms route, and the
 # gateway's /v1/phishing/analyze directly (if GATEWAY_URL + key are set).
 set -euo pipefail
 
@@ -40,6 +41,12 @@ case "$level" in high|critical) check "public analyze: KYC scam is high/critical
 level=$(curl -s -X POST "$WEB_URL/api/public/analyze" -H "Origin: $WEB_URL" \
   -H 'Content-Type: application/json' --data "$LEGIT" | json_field risk_level)
 [ "$level" = low ] && check "public analyze: bank OTP is low" ok || check "public analyze: bank OTP is low" "got '$level'"
+
+# Phone mode: raw SMS text in, one plain-text line out (quotes + newline on purpose).
+reply=$(printf 'Dear customer, your SBI "YONO" account is blocked.\nUpdate KYC now: http://sbi-kyc-update.in/login' \
+  | curl -s -X POST "$WEB_URL/api/public/sms" -H "Origin: $WEB_URL" -H 'Content-Type: text/plain' --data-binary @-)
+case "$reply" in *CRITICAL*|*HIGH*) check "public sms: KYC scam line is HIGH/CRITICAL" ok ;;
+  *) check "public sms: KYC scam line is HIGH/CRITICAL" "got '${reply:0:80}'" ;; esac
 
 if [ -n "$GATEWAY_URL" ] && [ -n "$KEY" ]; then
   level=$(curl -s -X POST "$GATEWAY_URL/v1/phishing/analyze" -H "X-API-Key: $KEY" \

@@ -183,7 +183,7 @@ export function isPrivileged(joinedPath: string, method = "GET"): boolean {
  * The public origin of this site. Behind a hosting proxy request.url carries
  * the internal address, so prefer PUBLIC_ORIGIN, then the forwarded host.
  */
-function expectedOrigin(request: Request): string {
+export function expectedOrigin(request: Request): string {
   const configured = process.env.PUBLIC_ORIGIN;
   if (configured) return configured.replace(/\/+$/, "");
   const host = request.headers.get("x-forwarded-host") || request.headers.get("host");

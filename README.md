@@ -105,6 +105,7 @@ Docs:
 - [docs/PHISHING_ANALYZER.md](docs/PHISHING_ANALYZER.md): method.
 - [docs/DEMO_3MIN.md](docs/DEMO_3MIN.md): demo script.
 - [docs/QA.md](docs/QA.md): judge Q&A.
+- [docs/SMS_ANDROID.md](docs/SMS_ANDROID.md): check every incoming SMS automatically on Android (`/api/public/sms`).
 - [docs/PHISHING_BUSINESS.md](docs/PHISHING_BUSINESS.md): who it is for.
 
 ---
