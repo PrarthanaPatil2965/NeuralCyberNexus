@@ -1,4 +1,4 @@
-# Scam & Phishing Checker: who it is for and how it could be sustained
+# Phishing Message & Link Risk Analyzer: who it is for and how it could be sustained
 
 > This document contains no market-size or fraud-loss figures. Where a number
 > would help, the source to cite is listed under "Sources to cite (TODO)".

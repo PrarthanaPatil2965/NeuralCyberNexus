@@ -11,7 +11,7 @@ AgentShield runs as **two services**:
 below was verified locally only (see "What was verified" at the end). When a
 deployment exists, put its URL at the top of the README.
 
-## Public scam checker (`/analyze`)
+## Public analyzer (`/analyze`)
 
 `/` redirects to `/analyze`, a no-login page that checks a pasted message or
 link. The browser calls the web service's `/api/public/analyze`. That route

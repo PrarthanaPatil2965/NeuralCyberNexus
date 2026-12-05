@@ -1,4 +1,4 @@
-# Phishing Analyzer
+# Phishing Message & Link Risk Analyzer
 
 The workspace phishing analyzer is separate from Document Lab. Document Lab
 looks for instructions embedded in untrusted files. Phishing Analyzer looks

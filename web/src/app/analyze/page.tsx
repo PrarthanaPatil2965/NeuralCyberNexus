@@ -34,7 +34,7 @@ import "../phishing-checker.css";
 import "./analyze.css";
 
 export const metadata: Metadata = {
-  title: "AgentShield — Scam & phishing checker",
+  title: { absolute: "Phishing Message & Link Risk Analyzer · AgentShield" },
   description:
     "Paste a suspicious SMS, WhatsApp message, email or link. Get a clear verdict, the top reasons and safe next steps, in English or Hindi. No login needed.",
 };
@@ -46,7 +46,7 @@ export const viewport: Viewport = {
 
 const NAV_LINKS: NavLink[] = [
   { label: "Home", href: "#home", id: "home" },
-  { label: "Check a message", href: "#check", id: "check" },
+  { label: "Analyze", href: "#check", id: "check" },
   { label: "How It Works", href: "#how-it-works", id: "how-it-works" },
   { label: "AI Agents", href: "#agents", id: "agents" },
   { label: "Get Help", href: "#help", id: "help" },
@@ -74,7 +74,7 @@ export default function AnalyzePage() {
           <div className="wrap hero-grid">
             <div className="hero-copy">
               <p className="kicker hero-kicker">
-                <span className="live-dot" /> Scam &amp; phishing checker
+                <span className="live-dot" /> Phishing message &amp; link risk analyzer
                 <span className="kicker-badge">EN · हिं</span>
               </p>
 
@@ -93,13 +93,13 @@ export default function AnalyzePage() {
 
               <p className="hero-lede">
                 Paste a suspicious SMS, WhatsApp message, email or link. Get a
-                clear verdict, the exact warning signs, and what to do next —{" "}
+                risk level, the warning signs in plain language, and safe next steps —{" "}
                 <strong>in English or Hindi, with no login.</strong>
               </p>
 
               <div className="hero-actions">
                 <a href="#check" className="btn btn-primary btn-lg">
-                  Check a message <ArrowRight className="h-4 w-4" />
+                  Analyze a message or link <ArrowRight className="h-4 w-4" />
                 </a>
                 <a href="#how-it-works" className="btn btn-outline btn-lg">
                   <span className="btn-play">
@@ -139,7 +139,7 @@ export default function AnalyzePage() {
                     </span>
                     <span>
                       <strong>AgentShield</strong>
-                      <small>SCAM CHECKER</small>
+                      <small>RISK ANALYZER</small>
                     </span>
                   </div>
                   <span className="live-badge">
@@ -272,8 +272,8 @@ export default function AnalyzePage() {
             </div>
           </div>
 
-          <a href="#check" className="hero-scroll" aria-label="Scroll to the checker">
-            CHECK A MESSAGE <ArrowDown className="h-3.5 w-3.5" />
+          <a href="#check" className="hero-scroll" aria-label="Scroll to the analyzer">
+            ANALYZE A MESSAGE <ArrowDown className="h-3.5 w-3.5" />
           </a>
         </section>
 
@@ -327,7 +327,7 @@ export default function AnalyzePage() {
                   an OTP.
                 </p>
                 <p>
-                  The checker looks for those patterns in English, Hindi, Hinglish
+                  The analyzer looks for those patterns in English, Hindi, Hinglish
                   and Kannada — UPI refunds, KYC updates, parcel fees, electricity
                   cut-offs, task jobs, &ldquo;digital arrest&rdquo; and fake
                   vendor invoices — and shows you the exact words that triggered
@@ -530,14 +530,14 @@ export default function AnalyzePage() {
               <Brand inverted />
               <p>Spot the scam before you tap.</p>
               <a href="#check" className="footer-status">
-                <span className="live-dot" /> Checker is live — no login
+                <span className="live-dot" /> Analyzer is live — no login
               </a>
             </div>
 
             <div className="footer-columns">
               <div>
-                <span className="footer-label">Checker</span>
-                <a href="#check">Check a message</a>
+                <span className="footer-label">Analyzer</span>
+                <a href="#check">Analyze a message or link</a>
                 <a href="#how-it-works">How it works</a>
                 <a href="#help">Get help</a>
                 <Link href="/login?next=/workspace/phishing">Workspace</Link>

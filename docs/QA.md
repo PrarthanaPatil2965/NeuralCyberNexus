@@ -1,4 +1,4 @@
-# Judge Q&A: Scam & Phishing Checker
+# Judge Q&A: Phishing Message & Link Risk Analyzer
 
 **How accurate is it?**
 

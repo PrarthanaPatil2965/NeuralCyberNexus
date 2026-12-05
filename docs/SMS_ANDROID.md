@@ -1,7 +1,7 @@
 # Check every incoming SMS automatically (Android)
 
 When an SMS arrives, your phone sends its text to the checker and shows the
-verdict as a notification. It uses the free app **MacroDroid** and the
+risk level as a notification. It uses the free app **MacroDroid** and the
 phone-friendly route `/api/public/sms`.
 
 ## The route

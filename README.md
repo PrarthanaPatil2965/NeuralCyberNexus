@@ -1,12 +1,28 @@
-# 🛡️ AgentShield: Scam & Phishing Checker
+# 🛡️ Phishing Message & Link Risk Analyzer
 
 [![Phishing eval](https://github.com/PrarthanaPatil2965/NeuralCyberNexus/actions/workflows/phishing.yml/badge.svg?branch=hackathon)](https://github.com/PrarthanaPatil2965/NeuralCyberNexus/actions/workflows/phishing.yml)
 
+> **PS 01 — Phishing Message & Link Risk Analyzer.** Analyze a pasted
+> message or URL for defined risk indicators, explain warning signs in plain
+> language, and provide a risk level with safe next steps.
+
 **Live demo:** <https://web-production-c579bffb.up.railway.app> (no login;
-opens the scam checker). Hosted on Railway; see [docs/DEPLOY.md](docs/DEPLOY.md).
+opens the analyzer). Hosted on Railway; see [docs/DEPLOY.md](docs/DEPLOY.md).
 
 **Paste a suspicious SMS, WhatsApp message, email or link. Get a clear
-verdict, the top three reasons, and what to do next, in English or Hindi.**
+risk level, the warning signs explained in plain language, and safe next
+steps, in English or Hindi.**
+
+| PS 01 asks for | Where it is |
+| --- | --- |
+| Analyze a pasted message **or URL** | One box takes either; a lone URL is analyzed as a link |
+| **Defined risk indicators** | A fixed, documented rule set (OTP/PIN requests, payment demands, urgency and threats, lookalike / brand-mismatch domains, shorteners, IP and punycode hosts, sender mismatch, …); see [docs/PHISHING_ANALYZER.md](docs/PHISHING_ANALYZER.md) |
+| **Explain warning signs in plain language** | Top 3 reasons, each phrase highlighted in the message, English / हिंदी and an "Explain simply" mode |
+| **Risk level** | Low / Medium / High / Critical with a 0–100 score and the likely scam type |
+| **Safe next steps** | Steps for the scam type, plus a recovery checklist (bank, 1930, cybercrime.gov.in, Sanchar Saathi) and a printable report |
+
+The analyzer is built on **AgentShield**, our policy engine for AI agents
+(see [Protect AI agents](#protect-ai-agents-agentshield-core) below).
 
 Built for the scams people in India actually receive: fake KYC updates, UPI
 "refunds", India Post parcel fees, electricity disconnection threats, WFH /
@@ -129,7 +145,7 @@ default.
 | decision latency p50 / p95 | — | 0.579ms / 1.335ms |
 
 These figures come from the frozen agent-security benchmark, not from the
-phishing checker.
+phishing analyzer.
 
 ## Why this exists
 

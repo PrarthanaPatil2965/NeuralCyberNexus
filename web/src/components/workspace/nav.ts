@@ -107,7 +107,7 @@ export const allWorkspaceNavGroups: WorkspaceNavGroup[] = [
     items: [
       {
         href: "/workspace/phishing",
-        label: "Scam & Phishing Checker",
+        label: "Phishing & Link Risk Analyzer",
         description: "Check suspicious SMS, WhatsApp, email and links",
         icon: Link2,
       },

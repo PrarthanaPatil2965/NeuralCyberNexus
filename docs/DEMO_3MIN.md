@@ -1,4 +1,4 @@
-# 3-minute demo: Scam & Phishing Checker
+# 3-minute demo: Phishing Message & Link Risk Analyzer
 
 **Setup.** Gateway and web running (see the README). Open
 `http://localhost:3000` on a phone-sized window; it redirects to `/analyze`.

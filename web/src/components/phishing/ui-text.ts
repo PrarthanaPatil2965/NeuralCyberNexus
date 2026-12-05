@@ -3,8 +3,8 @@ export type Lang = "en" | "hi";
 
 export const UI = {
   en: {
-    title: "Is this message a scam?",
-    lede: "Paste an SMS, WhatsApp message, email or link. We explain the warning signs in plain language and tell you what to do next.",
+    title: "Phishing Message & Link Risk Analyzer",
+    lede: "Paste an SMS, WhatsApp message, email or link. We check it for known risk indicators, explain the warning signs in plain language, and give a risk level with safe next steps.",
     inputLabel: "Message or link to check",
     placeholder: "Paste the full message here, including the sender and any links…",
     privacy: "Treated as untrusted text. Links are never opened unless you turn on the live check.",
@@ -70,8 +70,8 @@ export const UI = {
     } as Record<string, string>,
   },
   hi: {
-    title: "क्या यह मैसेज फ्रॉड है?",
-    lede: "SMS, WhatsApp, ईमेल या लिंक पेस्ट करें। हम खतरे के संकेत आसान भाषा में बताएँगे और आगे क्या करना है, यह भी।",
+    title: "फ़िशिंग मैसेज और लिंक जोखिम विश्लेषक",
+    lede: "SMS, WhatsApp, ईमेल या लिंक पेस्ट करें। हम जोखिम के संकेत जाँचकर उन्हें आसान भाषा में समझाएँगे, और जोखिम स्तर के साथ सुरक्षित अगले कदम बताएँगे।",
     inputLabel: "जाँचने के लिए मैसेज या लिंक",
     placeholder: "पूरा मैसेज यहाँ पेस्ट करें, भेजने वाले और लिंक के साथ…",
     privacy: "इसे अविश्वसनीय टेक्स्ट माना जाता है। लाइव जाँच चालू किए बिना कोई लिंक नहीं खोला जाता।",
