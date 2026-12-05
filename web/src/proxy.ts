@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { readSession } from "@/app/api/_lib/sessions";
-import { PUBLIC_HOME, SHOW_PUBLIC_SITE, WORKSPACE_HOME, isWorkspacePathVisible } from "@/lib/feature-scope";
+import { PUBLIC_HOME, SHOW_PUBLIC_SITE, hiddenPageFallback, isWorkspacePathVisible } from "@/lib/feature-scope";
 
 /**
  * Page gate (M10): the workspace console is only rendered for a signed-in
@@ -16,7 +16,7 @@ export function proxy(request: NextRequest) {
   }
   // Pages outside the current website scope are not served (see feature-scope).
   if (!isWorkspacePathVisible(request.nextUrl.pathname)) {
-    return NextResponse.redirect(new URL(WORKSPACE_HOME, request.url));
+    return NextResponse.redirect(new URL(hiddenPageFallback(request.nextUrl.pathname), request.url));
   }
   const token = request.cookies.get("asg_admin")?.value ?? null;
   if (readSession(token)) return NextResponse.next();

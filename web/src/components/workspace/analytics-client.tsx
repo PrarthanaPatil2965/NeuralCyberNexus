@@ -18,6 +18,7 @@ import {
   formatDelta,
   formatNumber,
   formatRelative,
+  toEpochMs,
 } from "@/lib/api/format";
 import type {
   AgentsResponse,
@@ -99,7 +100,7 @@ export function AnalyticsClient() {
     [agents.data],
   );
   const recentAudit = useMemo(
-    () => (audit.data?.entries ?? []).slice(0, 8),
+    () => [...(audit.data?.entries ?? [])].sort((a, b) => (toEpochMs(b.ts) ?? 0) - (toEpochMs(a.ts) ?? 0)).slice(0, 8),
     [audit.data],
   );
 

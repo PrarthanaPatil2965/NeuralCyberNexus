@@ -23,6 +23,7 @@ import {
   formatRelative,
   formatTimestamp,
   sourceLabel,
+  toEpochMs,
 } from "@/lib/api/format";
 import type {
   AuditEntry,
@@ -95,7 +96,11 @@ export function ActivityClient() {
   });
   const health = useLiveData<HealthResponse>("/health", { intervalMs: 20_000 });
 
-  const entries = useMemo(() => audit.data?.entries ?? [], [audit.data]);
+  // The gateway pages newest-last; the trail is shown newest first.
+  const entries = useMemo(
+    () => [...(audit.data?.entries ?? [])].sort((a, b) => (toEpochMs(b.ts) ?? 0) - (toEpochMs(a.ts) ?? 0)),
+    [audit.data],
+  );
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
     return entries.filter((entry) => {

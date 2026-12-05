@@ -37,6 +37,54 @@ export type WorkspaceNavGroup = {
 /** Every workspace page, including ones hidden by the current feature scope. */
 export const allWorkspaceNavGroups: WorkspaceNavGroup[] = [
   {
+    label: "Analyze",
+    items: [
+      {
+        href: "/workspace/phishing",
+        label: "Phishing & Link Risk Analyzer",
+        description: "Check suspicious SMS, WhatsApp, email and links",
+        icon: Link2,
+      },
+      {
+        href: "/workspace/document-lab",
+        label: "Protect AI agents",
+        description: "Document Lab: stop instructions hidden in untrusted files",
+        icon: FileSearch,
+      },
+    ],
+  },
+  {
+    // What the analyzer's "If an AI assistant read this" checks recorded.
+    label: "Monitor",
+    items: [
+      {
+        href: "/workspace/activity",
+        label: "Activity Monitor",
+        description: "Every message checked as an AI-assistant action, with the decision",
+        icon: Activity,
+      },
+      {
+        href: "/workspace/analytics",
+        label: "Analytics",
+        description: "Checks over time: decisions, sources and detector performance",
+        icon: BarChart3,
+      },
+      {
+        href: "/workspace/threats",
+        label: "Threat Intelligence",
+        description: "Scam tactics found in checked messages, by severity",
+        icon: ShieldAlert,
+      },
+      {
+        href: "/workspace/approvals",
+        label: "Approval Center",
+        description: "Actions a message tried that wait for a human decision",
+        icon: UserCheck,
+        badge: "pending",
+      },
+    ],
+  },
+  {
     label: "Overview",
     items: [
       {
@@ -45,18 +93,6 @@ export const allWorkspaceNavGroups: WorkspaceNavGroup[] = [
         description: "Live boundary state and recent decisions",
         icon: Gauge,
         exact: true,
-      },
-      {
-        href: "/workspace/activity",
-        label: "Activity Monitor",
-        description: "Inspect every audited tool call",
-        icon: Activity,
-      },
-      {
-        href: "/workspace/analytics",
-        label: "Analytics",
-        description: "Decision volume, sources and detector performance",
-        icon: BarChart3,
       },
     ],
   },
@@ -76,19 +112,6 @@ export const allWorkspaceNavGroups: WorkspaceNavGroup[] = [
         icon: Wrench,
       },
       {
-        href: "/workspace/threats",
-        label: "Threat Intelligence",
-        description: "Real detector findings and investigation",
-        icon: ShieldAlert,
-      },
-      {
-        href: "/workspace/approvals",
-        label: "Approval Center",
-        description: "Single-use human decisions",
-        icon: UserCheck,
-        badge: "pending",
-      },
-      {
         href: "/workspace/mcp",
         label: "MCP Gateway",
         description: "Live MCP session and the can-it-fake-trust check",
@@ -105,18 +128,6 @@ export const allWorkspaceNavGroups: WorkspaceNavGroup[] = [
   {
     label: "Testing",
     items: [
-      {
-        href: "/workspace/phishing",
-        label: "Phishing & Link Risk Analyzer",
-        description: "Check suspicious SMS, WhatsApp, email and links",
-        icon: Link2,
-      },
-      {
-        href: "/workspace/document-lab",
-        label: "Protect AI agents",
-        description: "Document Lab: stop instructions hidden in untrusted files",
-        icon: FileSearch,
-      },
       {
         href: "/workspace/redteam",
         label: "Red Team Lab",

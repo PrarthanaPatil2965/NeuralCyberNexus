@@ -42,6 +42,7 @@ import {
   StatCard,
   StatusBadge,
 } from "@/components/workspace/ui";
+import { isWorkspacePathVisible } from "@/lib/feature-scope";
 
 const severities = ["all", "high", "medium", "low"] as const;
 const decisions = ["all", "allow", "require_approval", "deny"] as const;
@@ -422,12 +423,22 @@ export function ThreatsClient({ initialEvent }: { initialEvent: string | null })
           ) : (
             <EmptyState
               title="No detector findings in the retained sample."
-              description="That is not a claim that no attack exists. It means the most recent audit entries contain no threat signal. Run a known attack in the Red Team Lab to exercise the detector."
+              description={
+                isWorkspacePathVisible("/workspace/redteam")
+                  ? "That is not a claim that no attack exists. It means the most recent audit entries contain no threat signal. Run a known attack in the Red Team Lab to exercise the detector."
+                  : "That is not a claim that no attack exists. It means the most recent audit entries contain no threat signal. Analyze a scam message and press “If an AI assistant read this” to record one."
+              }
               icon={ShieldAlert}
               action={
-                <Link href="/workspace/redteam" className="ws-btn is-sm">
-                  <FlaskConical className="h-3.5 w-3.5" /> Open Red Team Lab
-                </Link>
+                isWorkspacePathVisible("/workspace/redteam") ? (
+                  <Link href="/workspace/redteam" className="ws-btn is-sm">
+                    <FlaskConical className="h-3.5 w-3.5" /> Open Red Team Lab
+                  </Link>
+                ) : (
+                  <Link href="/workspace/phishing" className="ws-btn is-sm">
+                    <FlaskConical className="h-3.5 w-3.5" /> Open the analyzer
+                  </Link>
+                )
               }
             />
           )}
