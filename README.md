@@ -7,7 +7,9 @@
 > language, and provide a risk level with safe next steps.
 
 **Live demo:** <https://web-production-c579bffb.up.railway.app> (no login;
-opens the analyzer). Hosted on Railway; see [docs/DEPLOY.md](docs/DEPLOY.md).
+opens the analyzer). Hosted on Railway and deployed by hand from the
+`hackathon` branch (see [docs/DEPLOY.md](docs/DEPLOY.md)), so it can lag the
+latest commit. To see exactly this source, [run it locally](#run-it-locally).
 
 **Paste a suspicious SMS, WhatsApp message, email or link. Get a clear
 risk level, the warning signs explained in plain language, and safe next
@@ -59,16 +61,20 @@ changes, prize / lottery messages and "digital arrest" calls.
   - **Defined risk indicators:** all 48 indicators with their points and
     hard-stop flags, in English and Hindi, generated from the engine
     (`scripts/export_phishing_indicators.py`; a test fails if it drifts);
-  - **Accuracy:** the blind held-out results, read live from the gateway;
+  - **Accuracy:** the held-out results (never used for tuning), read live
+    from the gateway;
   - **API & SMS alerts:** cURL, Python and Android examples.
-- **Public, no login.** `/` opens `/analyze`. A server proxy adds the per-IP
-  rate limit and the 12,000-character cap.
+- **Public, no login.** `/` opens `/analyze`. A server proxy adds a
+  per-client rate limit (20 checks a minute by default, held in the single
+  web process's memory) and the 12,000-character cap.
 
 ## Signed-in workspace
 
 Sign in at `/login`. `ADMIN_PASSWORD` gives an admin session and the
 optional `OPERATOR_PASSWORD` a read-only operator session. Signing out
 returns you to the public analyzer (`/analyze`).
+
+**Admin password (demo):** `W5aME0qicPfYD3fz7AvYMDS0`
 
 | Sidebar | Page | What it is for |
 | --- | --- | --- |
@@ -122,6 +128,11 @@ returns you to the public analyzer (`/analyze`).
     100.
   - Bands: Low < 25, Medium 25 to 49, High 50 to 74, Critical ≥ 75.
   - "Likely scam" means a score ≥ 50.
+  - **The score is an additive heuristic, not a probability of fraud.** A
+    score of 60 does not mean "60% likely to be a scam".
+- **A Low result is not a guarantee.** It means no known indicator raised
+  the risk. The UI says so on every Low result and still shows safe next
+  steps.
 - **Hard stops.** These force at least 55:
   - an OTP / PIN / password request;
   - a lookalike or homoglyph domain;
@@ -136,23 +147,38 @@ returns you to the public analyzer (`/analyze`).
   - URL tricks: shorteners, IP literals, punycode, risky TLDs, free hosting.
 - **Negations.** "Never share your OTP" is not a request, in all four
   languages.
-- **Opt-in live check.**
-  - It follows redirects and looks up domain age via RDAP.
+- **Opt-in live check (makes external requests).**
+  - It sends `HEAD` requests to the link's host (no query string, cookies or
+    body) to follow up to 4 redirects, and sends the domain name to
+    `rdap.org` to look up its age.
   - It contacts public addresses only, on ports 80 and 443.
   - Every hop is re-validated and connections are pinned to the checked IP
     (SSRF-safe).
+
+- **Optional AI second opinion (not enabled on the live demo).** An operator
+  can enable an LLM layer. Even then, nothing is sent unless the user ticks
+  an opt-in box naming the provider; the text is masked first, the call has
+  a hard deadline (≤ 10 s), and the rule verdict stands on any timeout or
+  error. Details: [docs/PHISHING_ANALYZER.md](docs/PHISHING_ANALYZER.md).
 
 ## Honest evaluation
 
 The labelled set has 225 hand-written samples (42% legitimate; English,
 Hindi, Hinglish and Kannada) with a frozen 50/50 split. Rules were tuned on
-`train` only. **Blind held-out (n=112): precision 1.00, recall 0.80, F1 0.89,
-false-positive rate 0.00.** Full tables and every miss are in
+`train` only. **Held-out, never used for tuning (n=112: 65 phishing, 47
+legitimate): precision 1.00, recall 0.80, F1 0.89, false-positive rate
+0.00.** Full tables and every miss are in
 [docs/BENCHMARK_PHISHING.md](docs/BENCHMARK_PHISHING.md).
 
-This is a small self-written set, **not a real-world detection rate**. Recall
-is below the 0.85 target. The CI gate is a regression guard: held-out recall
-≥ 0.78 and FPR ≤ 0.08.
+- This is a small self-written set, **not a real-world detection rate**. The
+  same team wrote both halves and the split is by row, not by campaign, so
+  the held-out numbers are likely optimistic.
+- **Recall 0.80 is below the 0.85 target; the target is not met.**
+- **Independent check (OpenPhish, 2026-12-05):** of 300 live phishing URLs
+  pasted as bare links with no message, 2 were flagged (score ≥ 50). Most
+  were random subdomains on free hosting. The analyzer relies on the message
+  around a link, so do not treat a Low result for a bare link as safe.
+- The CI gate is a regression guard: held-out recall ≥ 0.78 and FPR ≤ 0.08.
 
 ```bash
 python scripts/evaluate_phishing.py --gate     # train + held-out, CI gate
@@ -228,8 +254,10 @@ audit log on a volume. See [docs/DEPLOY.md](docs/DEPLOY.md).
 ## Tests
 
 ```bash
-python -m pytest -q tests/test_phishing.py   # rules, negations, languages, SSRF, HTTP
-python -m pytest -q tests/test_doclab.py     # Document Lab: masking, .docx, OCR, uploads
+python -m pytest -q tests/test_phishing.py       # rules, negations, languages, SSRF, HTTP
+python -m pytest -q tests/test_phishing_llm.py   # optional LLM: consent, masking, timeouts
+python -m pytest -q tests/test_doclab.py         # Document Lab: masking, .docx, OCR, uploads
+cd web && npm test                               # client IP trust + rate-limit boundaries
 python scripts/evaluate_phishing.py --gate   # held-out evaluation gate (also in CI)
 WEB_URL=https://web-production-c579bffb.up.railway.app scripts/smoke.sh   # live smoke test
 ```
