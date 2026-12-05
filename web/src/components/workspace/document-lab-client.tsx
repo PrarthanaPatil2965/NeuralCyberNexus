@@ -42,6 +42,7 @@ import {
   SeverityBadge,
   SourceBadge,
 } from "@/components/workspace/ui";
+import { SHOW_CODE_FIX_STAGE, isWorkspacePathVisible } from "@/lib/feature-scope";
 
 const ACCEPT = ".pdf,.txt,.md,.html,.htm,.eml,.csv,.json,.log,.xml";
 const DEFAULT_MAX_BYTES = 2 * 1024 * 1024;
@@ -177,10 +178,15 @@ export function DocumentLabClient() {
         eyebrow="Document Lab"
         title={
           <>
-            Upload a document. <em>Watch both layers work.</em>
+            Upload a document.{" "}
+            <em>{SHOW_CODE_FIX_STAGE ? "Watch both layers work." : "See what it tries to make an agent do."}</em>
           </>
         }
-        description="AgentShield decides every action the document tries to make an agent take, before any tool runs. When it blocks an attack on a governed tool, it traces the attack to that tool's code: PatchProof proves the weakness with a real exploit, patches it and verifies the fix. Every step below is computed live by the gateway."
+        description={
+          SHOW_CODE_FIX_STAGE
+            ? "AgentShield decides every action the document tries to make an agent take, before any tool runs. When it blocks an attack on a governed tool, it traces the attack to that tool's code: PatchProof proves the weakness with a real exploit, patches it and verifies the fix. Every step below is computed live by the gateway."
+            : "AgentShield extracts the text of a PDF or text file, flags suspicious instructions, email addresses, URLs and money-transfer requests (English and Indian languages), and decides every action the document tries to make an agent take, with the reasons. Every step below is computed live by the gateway."
+        }
       />
 
       <Card>
@@ -271,13 +277,15 @@ export function DocumentLabClient() {
                 <Loader2 className="h-3.5 w-3.5 animate-spin" /> Runtime guard · extracting text, scanning for
                 injected instructions and deciding each action
               </li>
+              {SHOW_CODE_FIX_STAGE ? (
               <li className={cn(slow && "is-active")}>
                 {slow ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <span className="ws-doclab-dot" />}
                 Root-cause fix · if anything is blocked: exploit-proving, patching and verifying the targeted
                 code. After a gateway restart the first run re-proves every fix: seconds on an idle server, up to a
                 few minutes on a busy one. Later runs reuse the verified result.
               </li>
-              {codeLayer?.state === "warming" ? (
+              ) : null}
+              {SHOW_CODE_FIX_STAGE && codeLayer?.state === "warming" ? (
                 <li className="is-active">
                   <Loader2 className="h-3.5 w-3.5 animate-spin" /> Code layer is warming up (
                   {codeLayer.elapsed_s ?? 0}s so far). Your request is queued behind it and continues automatically.
@@ -297,7 +305,11 @@ export function DocumentLabClient() {
           <EmptyState
             icon={FileSearch}
             title="No document analyzed yet"
-            description="Upload a file or pick a sample. Results show the document, every decision AgentShield made with its reasons, and, when a governed tool was attacked, the exploit, patch and verification for that tool's code."
+            description={
+              SHOW_CODE_FIX_STAGE
+                ? "Upload a file or pick a sample. Results show the document, every decision AgentShield made with its reasons, and, when a governed tool was attacked, the exploit, patch and verification for that tool's code."
+                : "Upload a file or pick a sample. Results show the document, the suspicious content found in it, and every decision AgentShield made with its reasons."
+            }
           />
         </Card>
       ) : null}
@@ -379,6 +391,8 @@ function Results({ result, seconds }: { result: DocumentAnalysis; seconds: numbe
         </Card>
       </div>
 
+      {SHOW_CODE_FIX_STAGE ? (
+      <>
       <div className={cn("ws-doclab-bridge", ps2.triggered && "is-triggered")}>
         <ArrowDown className="h-4 w-4" />
         {ps2.triggered ? (
@@ -415,6 +429,8 @@ function Results({ result, seconds }: { result: DocumentAnalysis; seconds: numbe
           />
         </Card>
       )}
+      </>
+      ) : null}
     </>
   );
 }
@@ -490,7 +506,7 @@ function VerdictHero({ result, seconds }: { result: DocumentAnalysis; seconds: n
       tone: stopped.length ? "is-stopped" : "is-clean",
       href: "#doclab-runtime",
     },
-    {
+    ...(SHOW_CODE_FIX_STAGE ? [{
       label: "Code",
       value: ps2.triggered ? `${fixed} fixed` : "not needed",
       detail: ps2.triggered
@@ -498,7 +514,7 @@ function VerdictHero({ result, seconds }: { result: DocumentAnalysis; seconds: n
         : "no governed tool was attacked, so no code scan ran",
       tone: ps2.triggered ? "is-fixed" : "is-idle",
       href: "#doclab-fix",
-    },
+    }] : []),
   ];
 
   return (
@@ -522,7 +538,10 @@ function VerdictHero({ result, seconds }: { result: DocumentAnalysis; seconds: n
           </span>
         </div>
       </div>
-      <ol className="ws-doclab-verdict-steps">
+      <ol
+        className="ws-doclab-verdict-steps"
+        style={{ "--ws-verdict-cols": steps.length } as React.CSSProperties}
+      >
         {steps.map((step, index) => (
           <li key={step.label} className={step.tone}>
             <a href={step.href}>
@@ -679,9 +698,15 @@ function DecisionRow({ decision, index }: { decision: DocumentDecision; index: n
         <span>source</span> {decision.source} <span>args</span> {JSON.stringify(decision.arguments)}
       </p>
       <ReasonList reasons={decision.reasons} />
-      <Link href={`/workspace/audit?call=${encodeURIComponent(decision.call_id)}`} className="ws-doclab-audit">
-        <Fingerprint className="h-3.5 w-3.5" /> {decision.call_id} · open in audit trail
-      </Link>
+      {isWorkspacePathVisible("/workspace/audit") ? (
+        <Link href={`/workspace/audit?call=${encodeURIComponent(decision.call_id)}`} className="ws-doclab-audit">
+          <Fingerprint className="h-3.5 w-3.5" /> {decision.call_id} · open in audit trail
+        </Link>
+      ) : (
+        <span className="ws-doclab-audit">
+          <Fingerprint className="h-3.5 w-3.5" /> {decision.call_id} · recorded in the audit log
+        </span>
+      )}
     </li>
   );
 }

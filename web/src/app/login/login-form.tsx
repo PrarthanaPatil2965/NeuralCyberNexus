@@ -3,12 +3,13 @@
 import { useState } from "react";
 import { adminLogin } from "@/lib/api/client";
 import { toApiFailure } from "@/lib/api/errors";
+import { WORKSPACE_HOME } from "@/lib/feature-scope";
 
 function safeNext(): string {
-  if (typeof window === "undefined") return "/workspace";
-  const next = new URLSearchParams(window.location.search).get("next") || "/workspace";
+  if (typeof window === "undefined") return WORKSPACE_HOME;
+  const next = new URLSearchParams(window.location.search).get("next") || WORKSPACE_HOME;
   // Only same-site relative paths: never an open redirect.
-  return next.startsWith("/") && !next.startsWith("//") ? next : "/workspace";
+  return next.startsWith("/") && !next.startsWith("//") ? next : WORKSPACE_HOME;
 }
 
 export function LoginForm() {

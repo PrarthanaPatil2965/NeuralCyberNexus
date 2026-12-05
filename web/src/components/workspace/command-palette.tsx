@@ -15,6 +15,7 @@ import {
   workspaceNavGroups,
   type WorkspaceNavItem,
 } from "@/components/workspace/nav";
+import { SHOW_PUBLIC_SITE } from "@/lib/feature-scope";
 
 type PaletteEntry = {
   group: string;
@@ -58,7 +59,7 @@ const entries: PaletteEntry[] = [
       icon: item.icon,
     })),
   ),
-  ...quickLinks,
+  ...(SHOW_PUBLIC_SITE ? quickLinks : []),
 ];
 
 export function CommandPalette({

@@ -41,6 +41,7 @@ import {
   workspaceNavItems,
   type WorkspaceNavItem,
 } from "@/components/workspace/nav";
+import { SHOW_PUBLIC_SITE, WORKSPACE_HOME, isWorkspacePathVisible } from "@/lib/feature-scope";
 import {
   TimeWindowControl,
   TimeWindowProvider,
@@ -205,7 +206,7 @@ function WorkspaceShellInner({ children }: { children: ReactNode }) {
           >
             <div className="ws-sidebar-inner">
               <Link
-                href="/workspace"
+                href={WORKSPACE_HOME}
                 className="ws-brand"
                 aria-label="AgentShield workspace overview"
                 onClick={() => setOpen(false)}
@@ -300,6 +301,7 @@ function WorkspaceShellInner({ children }: { children: ReactNode }) {
                   )}
                 </div>
 
+                {SHOW_PUBLIC_SITE ? (
                 <div className="ws-sidebar-links">
                   <Link href="/" className="ws-sidebar-link">
                     <ArrowUpRight className="h-3.5 w-3.5" /> Back to public site
@@ -308,6 +310,7 @@ function WorkspaceShellInner({ children }: { children: ReactNode }) {
                     <ScrollText className="h-3.5 w-3.5" /> Documentation
                   </Link>
                 </div>
+                ) : null}
               </div>
             </div>
           </aside>
@@ -357,7 +360,7 @@ function WorkspaceShellInner({ children }: { children: ReactNode }) {
                 </button>
 
                 <div className="ws-crumbs" aria-label="Breadcrumb">
-                  <Link href="/workspace" className="ws-crumb-prefix">AgentShield</Link>
+                  <Link href={WORKSPACE_HOME} className="ws-crumb-prefix">AgentShield</Link>
                   <span aria-hidden="true" className="ws-crumb-prefix">/</span>
                   <span className="ws-crumb-prefix">Workspace</span>
                   <span aria-hidden="true" className="ws-crumb-prefix">/</span>
@@ -493,6 +496,8 @@ function WorkspaceShellInner({ children }: { children: ReactNode }) {
                           </button>
                         )}
                         <div className="ws-menu-sep" />
+                        {isWorkspacePathVisible("/workspace/settings") ? (
+                        <>
                         <Link
                           href="/workspace/settings#health"
                           className="ws-user-menu-item"
@@ -509,6 +514,10 @@ function WorkspaceShellInner({ children }: { children: ReactNode }) {
                         >
                           <Settings2 className="h-3.5 w-3.5" /> Configuration
                         </Link>
+                        </>
+                        ) : null}
+                        {SHOW_PUBLIC_SITE ? (
+                        <>
                         <Link
                           href="/#documentation"
                           className="ws-user-menu-item"
@@ -525,6 +534,8 @@ function WorkspaceShellInner({ children }: { children: ReactNode }) {
                         >
                           <ExternalLink className="h-3.5 w-3.5" /> Public website
                         </Link>
+                        </>
+                        ) : null}
                         <div className="ws-menu-sep" />
                         <button
                           type="button"

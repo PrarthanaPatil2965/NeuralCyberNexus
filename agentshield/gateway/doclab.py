@@ -385,7 +385,9 @@ def _decision_view(result, step: dict) -> dict:
 def _relative(path: str) -> str:
     from secureai import REPO_ROOT
     try:
-        return str(Path(path).resolve().relative_to(REPO_ROOT))
+        # as_posix: the API reports repo paths with '/' on every OS (Windows
+        # would otherwise emit 'patchproof\\vulnbank\\app.py').
+        return Path(path).resolve().relative_to(REPO_ROOT).as_posix()
     except ValueError:
         return Path(path).name
 

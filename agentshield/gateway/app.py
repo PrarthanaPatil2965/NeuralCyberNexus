@@ -39,7 +39,8 @@ from pydantic import BaseModel, Field
 
 from . import MAX_BODY_BYTES
 from . import evidence as evidence_module
-from . import doclab, insights, jobs, mcp_demo, phishing, policy_admin, redteam, trust_demo
+from . import doclab, insights, jobs, mcp_demo, policy_admin, redteam, trust_demo
+from .. import phishing
 from .dashboard import PAGE as _DASHBOARD_PAGE
 from ..engine_factory import AgentShield
 from ..audit.log import redact_and_truncate

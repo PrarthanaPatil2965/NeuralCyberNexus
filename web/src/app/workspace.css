@@ -5731,7 +5731,7 @@ a.ws-list-row:hover {
 
 .ws-doclab-verdict-steps {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--ws-verdict-cols, 3), minmax(0, 1fr));
   gap: 1px;
   background: rgba(248, 247, 244, 0.12);
 }

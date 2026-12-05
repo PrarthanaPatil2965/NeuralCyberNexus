@@ -18,6 +18,7 @@ import {
   Wrench,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import { isWorkspacePathVisible } from "@/lib/feature-scope";
 
 export type WorkspaceNavItem = {
   href: string;
@@ -33,7 +34,8 @@ export type WorkspaceNavGroup = {
   items: WorkspaceNavItem[];
 };
 
-export const workspaceNavGroups: WorkspaceNavGroup[] = [
+/** Every workspace page, including ones hidden by the current feature scope. */
+export const allWorkspaceNavGroups: WorkspaceNavGroup[] = [
   {
     label: "Overview",
     items: [
@@ -160,11 +162,19 @@ export const workspaceNavGroups: WorkspaceNavGroup[] = [
   },
 ];
 
-export const workspaceNavItems = workspaceNavGroups.flatMap((group) => group.items);
-
 export function navItemPath(item: WorkspaceNavItem): string {
   return item.href.split("#")[0];
 }
+
+/** The pages actually shown: see `@/lib/feature-scope`. */
+export const workspaceNavGroups: WorkspaceNavGroup[] = allWorkspaceNavGroups
+  .map((group) => ({
+    ...group,
+    items: group.items.filter((item) => isWorkspacePathVisible(navItemPath(item))),
+  }))
+  .filter((group) => group.items.length > 0);
+
+export const workspaceNavItems = workspaceNavGroups.flatMap((group) => group.items);
 
 export function navItemHash(item: WorkspaceNavItem): string | null {
   const index = item.href.indexOf("#");

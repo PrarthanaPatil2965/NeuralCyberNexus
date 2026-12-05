@@ -19,3 +19,6 @@ audit.log.jsonl.*
 *.state.sqlite-*
 .semgrep-venv/
 .coverage
+
+# Local Python virtualenv
+.venv/

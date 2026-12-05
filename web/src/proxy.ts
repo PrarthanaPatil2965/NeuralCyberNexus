@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { readSession } from "@/app/api/_lib/sessions";
+import { SHOW_PUBLIC_SITE, WORKSPACE_HOME, isWorkspacePathVisible } from "@/lib/feature-scope";
 
 /**
  * Page gate (M10): the workspace console is only rendered for a signed-in
@@ -7,6 +8,15 @@ import { readSession } from "@/app/api/_lib/sessions";
  * every data route, so this is not a client-side flag.
  */
 export function proxy(request: NextRequest) {
+  // Public homepage is out of scope for now: send visitors to the console.
+  if (request.nextUrl.pathname === "/") {
+    if (SHOW_PUBLIC_SITE) return NextResponse.next();
+    return NextResponse.redirect(new URL(WORKSPACE_HOME, request.url));
+  }
+  // Pages outside the current website scope are not served (see feature-scope).
+  if (!isWorkspacePathVisible(request.nextUrl.pathname)) {
+    return NextResponse.redirect(new URL(WORKSPACE_HOME, request.url));
+  }
   const token = request.cookies.get("asg_admin")?.value ?? null;
   if (readSession(token)) return NextResponse.next();
   const login = new URL("/login", request.url);
@@ -15,5 +25,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/workspace", "/workspace/:path*"],
+  matcher: ["/", "/workspace", "/workspace/:path*"],
 };
