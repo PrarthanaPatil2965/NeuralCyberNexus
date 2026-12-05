@@ -11,7 +11,7 @@ opens the analyzer). Hosted on Railway and deployed by hand from the
 `hackathon` branch (see [docs/DEPLOY.md](docs/DEPLOY.md)), so it can lag the
 latest commit. To see exactly this source, [run it locally](#run-it-locally).
 
-**Admin password (demo):** `W5aME0qicPfYD3fz7AvYMDS0` (sign in at `/login`)
+Admin access is available to judges on request.
 
 **Paste a suspicious SMS, WhatsApp message, email or link. Get a clear
 risk level, the warning signs explained in plain language, and safe next
