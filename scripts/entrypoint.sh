@@ -17,7 +17,8 @@ STATE_DIR="${AGENTSHIELD_STATE_DIR:-/var/agentshield}"
 if [ "$(id -u)" = "0" ]; then
   mkdir -p "$STATE_DIR"
   chown appuser:appuser "$STATE_DIR"
-  exec setpriv --reuid=appuser --regid=appuser --init-groups "$0" "$@"
+  # Run via sh: the file may lack +x (git mode 100644, Windows uploads).
+  exec setpriv --reuid=appuser --regid=appuser --init-groups sh "$0" "$@"
 fi
 
 # Seed a shared, editable policy file on the volume when asked to (compose

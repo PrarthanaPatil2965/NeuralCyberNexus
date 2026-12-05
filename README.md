@@ -2,8 +2,8 @@
 
 [![Phishing eval](https://github.com/PrarthanaPatil2965/NeuralCyberNexus/actions/workflows/phishing.yml/badge.svg?branch=hackathon)](https://github.com/PrarthanaPatil2965/NeuralCyberNexus/actions/workflows/phishing.yml)
 
-**Live demo:** not deployed yet. Run it locally (below). When deployed, the
-URL goes here. See [docs/DEPLOY.md](docs/DEPLOY.md).
+**Live demo:** <https://web-production-c579bffb.up.railway.app> (no login;
+opens the scam checker). Hosted on Railway; see [docs/DEPLOY.md](docs/DEPLOY.md).
 
 **Paste a suspicious SMS, WhatsApp message, email or link. Get a clear
 verdict, the top three reasons, and what to do next, in English or Hindi.**
