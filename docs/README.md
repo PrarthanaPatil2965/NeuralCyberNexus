@@ -22,12 +22,5 @@ platform from the `main` branch. Each carries a banner: its names, links,
 branches, counts, dates and deployment status may be out of date, and much
 of it is not part of the deployed PS 01 site.
 
-ARCHITECTURE, BENCHMARK, BUSINESS, DEMO_SCRIPT, DEMO_SCRIPT_3MIN,
-JUDGE_GUIDE, JUDGING_CHECKLIST, PATCHPROOF_BUSINESS, PATCHPROOF_DEMO_3MIN,
-PITCH, SCALABILITY, SECUREAI_90_SECOND_DEMO, cyber_win_map,
-tech_reference_full, and at the repository root SECUREAI, THREAT_MODEL,
-SECURITY_CHECKLIST, INJECTION_DEFENSE. The PDF and SVG files in this folder
-belong to the same set.
-
-[archive/](archive/) holds build prompts and self-generated reports from
-earlier rounds, kept for history only.
+ARCHITECTURE, BENCHMARK, BUSINESS, SCALABILITY, and at the repository
+root SECUREAI, THREAT_MODEL, SECURITY_CHECKLIST, INJECTION_DEFENSE.

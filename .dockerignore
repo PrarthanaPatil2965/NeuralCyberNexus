@@ -8,7 +8,6 @@ audit.log.jsonl
 __pycache__/
 *.pyc
 *.egg-info/
-docs/AgentShield_end_to_end.pdf
 reports/
 # The Next.js console deploys as its own service; the gateway image never
 # needs it. Excluding it also keeps web/.env.local (admin password, keys)

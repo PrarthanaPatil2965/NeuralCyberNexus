@@ -366,9 +366,6 @@ These are real constraints, not frontend shortcuts:
   `chromadb` is missing from the Python environment; the UI surfaces that error.
 - Demo requests rely on the visitor's mail client (`mailto:`).
 
-See `../docs/archive/COMPLETION_REPORT.md` for the full implemented / partial / blocked
-breakdown.
-
 ---
 
 ## Adding a workspace page

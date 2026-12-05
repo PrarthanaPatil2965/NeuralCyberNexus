@@ -170,7 +170,7 @@ def reports(shield: AgentShield) -> dict:
             "artifacts": [_file_meta("docs/red_loop_ledger.csv")],
             "ledger": ledger,
             "note": f"{ledger.get('rows', 0)} data rows (the file has {ledger.get('rows', 0) + 1} lines including the header).",
-            "command": "python scripts/build_pdf.py",
+            "command": "cat docs/red_loop_ledger.csv",
         },
         {
             "id": "rag-demo",

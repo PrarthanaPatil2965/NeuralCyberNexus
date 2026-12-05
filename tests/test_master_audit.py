@@ -1,7 +1,7 @@
 """Master-audit regression tests: independent-hunter findings H1-H8.
 
 Each test pins one confirmed finding from the read-only hunter lane
-(code paths the two red-team loops missed). See docs/archive/MASTER_AUDIT_REPORT.md.
+(code paths the two red-team loops missed).
 """
 import base64
 import urllib.parse
