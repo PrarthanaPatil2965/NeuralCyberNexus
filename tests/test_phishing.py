@@ -238,6 +238,23 @@ def test_negation_governing_the_verb_stays_low(message):
     assert run(message)["risk_level"] == "low"
 
 
+def test_electricity_disconnection_without_your_is_flagged():
+    result = run("Dear consumer, electricity will be disconnected at 9:30 pm tonight as previous "
+                 "month bill was not updated. Call officer 9876543210")
+    assert result["risk_score"] >= 50
+    assert "disconnection_threat" in keys(result)
+
+
+def test_electricity_officer_with_mobile_number_is_a_disconnection_signal():
+    assert "disconnection_threat" in keys(run("Call bijli officer 9876543210 today."))
+
+
+def test_official_electricity_bill_stays_low():
+    result = run("Your electricity bill of Rs 1,240 is due on 10 Dec. Pay via the official "
+                 "BESCOM app or bescom.co.in. Ignore if paid.")
+    assert result["risk_level"] == "low"
+
+
 def test_hindi_bare_send_verb_is_not_a_financial_request():
     assert "financial_request" not in keys(run("कृपया यह फ़ाइल भेजें।"))
     assert "financial_request" in keys(run("कृपया ₹500 भेजें।"))

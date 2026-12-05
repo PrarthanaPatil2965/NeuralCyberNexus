@@ -150,8 +150,10 @@ _MESSAGE_RULES: tuple[_Rule, ...] = (
         | (?:ಕೆವೈಸಿ|KYC)[^\n.]{0,30}(?:ಅಪ್‌ಡೇಟ್|ನವೀಕರಿಸಿ|update)
         """)),
     _Rule("disconnection_threat", "disconnection", 26, _rx(
-        r"""\byour\s+(?:electricity|power|bijli|light|current|sim|mobile\s+(?:number|connection)|fastag|gas|lpg|broadband)(?:\s+\w+){0,3}?\s+
+        r"""\b(?:your\s+)?(?:electricity|power|bijli|light|current|sim|mobile\s+(?:number|connection)|fastag|gas|lpg|broadband)(?:\s+\w+){0,3}?\s+
               (?:will\s+be|is\s+being|has\s+been|is|shall\s+be)\s+(?:temporarily\s+)?(?:disconnect\w*|cut|deactivat\w*|suspend\w*|block\w*|discontinu\w*)
+        # "Call electricity officer 98xxxxxxxx": utilities never route you to a personal mobile.
+        | \b(?:electricity|bijli|power|light)\s+(?:officer|department|dept|office)\b[^\n.!?।]{0,30}?(?:\+?91[\s-]?)?[6-9]\d{9}\b
         | \b(?:electricity|power|bijli|sim|fastag|gas)\s+(?:connection|supply|service)\s+(?:will\s+be|is\s+being|has\s+been)\s+(?:disconnect\w*|cut|deactivat\w*|block\w*|suspend\w*)
         | \b(?:bijli|light|sim)\s+(?:connection\s+)?(?:kat|cut|band)\s+(?:ho\s+jayega|ho\s+jaegi|ho\s+jayegi|kar\s+di\s+jayegi)
         | (?:बिजली|सिम|फास्टैग|गैस)[^\n।]{0,40}(?:कट|काट|बंद|निलंबित)\s*(?:हो|कर|दिया|दी|दिए|जाएगी|जाएगा)
