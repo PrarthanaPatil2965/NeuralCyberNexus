@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 import os
 import re
 
@@ -50,6 +51,12 @@ _REDACTED = "«redacted»"
 PROVIDER_KEYS = {"gemini": "GEMINI_API_KEY", "groq": "GROQ_API_KEY",
                  "openrouter": "OPENROUTER_API_KEY", "sarvam": "SARVAM_API_KEY",
                  "nvidia": "NVIDIA_API_KEY", "custom": "AGENTSHIELD_LLM_API_KEY"}
+
+
+#: Default Gemini model. Override with AGENTSHIELD_LLM_MODEL.
+GEMINI_DEFAULT_MODEL = "gemini-3.5-flash-lite"
+#: The Gemini API refuses a requested server deadline shorter than this.
+GEMINI_MIN_SERVER_DEADLINE_S = 10
 
 
 def validate_provider(provider: str) -> None:
@@ -96,8 +103,10 @@ def _redact(value):
 class LLMDetector(Detector):
     def __init__(self, provider: str = "gemini", threshold: float = 0.5,
                  model: str | None = None, timeout_s: float = 8.0,
-                 system_prompt: str | None = None) -> None:
+                 system_prompt: str | None = None,
+                 response_schema: dict | None = None) -> None:
         self.timeout_s = timeout_s
+        self.response_schema = response_schema
         # Reused by the phishing analyzer's optional semantic layer with its
         # own classifier prompt; the agent firewall keeps the default.
         self.system_prompt = system_prompt or _SYSTEM
@@ -227,13 +236,34 @@ class LLMDetector(Detector):
 
         # Per-request deadline on the HTTP client itself (milliseconds), so the
         # call is bounded even if the worker thread outlives the caller.
+        # google-genai also forwards the timeout as X-Server-Timeout (whole
+        # seconds), and the Gemini API rejects server deadlines under 10 s
+        # with HTTP 400. So the server is told max(10, timeout) while the
+        # client-side timeout (and the caller's deadline) stay as configured.
         client = genai.Client(
             api_key=key,
-            http_options=genai_types.HttpOptions(timeout=max(1, int(self.timeout_s * 1000))),
+            http_options=genai_types.HttpOptions(
+                timeout=max(1, int(self.timeout_s * 1000)),
+                headers={"X-Server-Timeout": str(max(GEMINI_MIN_SERVER_DEADLINE_S, math.ceil(self.timeout_s)))},
+            ),
         )
+        model = self.model or os.getenv("AGENTSHIELD_LLM_MODEL") or GEMINI_DEFAULT_MODEL
+        config: dict = {"system_instruction": self.system_prompt, "temperature": 0}
+        if self.response_schema is not None:
+            # JSON mode with a schema: the reply is still validated strictly
+            # by the caller; this only makes a well-formed reply likely.
+            config["response_mime_type"] = "application/json"
+            config["response_schema"] = self.response_schema
+        # Keep the hidden "thinking" pass minimal: it adds seconds against a
+        # hard deadline. Gemini 3 takes a level, 2.5 Flash a token budget.
+        if model.startswith("gemini-3"):
+            config["thinking_config"] = genai_types.ThinkingConfig(thinking_level="minimal")
+        elif model.startswith("gemini-2.5-flash"):
+            config["thinking_config"] = genai_types.ThinkingConfig(thinking_budget=0)
         resp = client.models.generate_content(
-            model=self.model or "gemini-2.0-flash",
-            contents=f"{self.system_prompt}\n\n{prompt}",
+            model=model,
+            contents=prompt,
+            config=genai_types.GenerateContentConfig(**config),
         )
         return resp.text or ""
 

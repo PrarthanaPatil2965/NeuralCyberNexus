@@ -808,8 +808,10 @@ def phishing_analyze(body: dict) -> dict:
 
 @app.get("/v1/phishing/llm-status", dependencies=[Depends(require_api_key)])
 def phishing_llm_status() -> dict:
-    """Whether the optional LLM second opinion is configured, for the consent
-    prompt. It is only ever used when a request carries llm_consent=true."""
+    """Whether the optional LLM second opinion is configured, for the opt-in
+    control. User text is sent only when the operator declared a paid tier
+    and the request carries llm_consent=true; otherwise only the fictional
+    demo samples (second_opinion_demo) can be sent. Never reveals the key."""
     return phishing.llm_status()
 
 

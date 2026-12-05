@@ -780,3 +780,72 @@
 .pc-llm-note {
   opacity: 0.75;
 }
+
+/* Optional AI second opinion: visibly separate from the rules verdict */
+.pc-so {
+  display: grid;
+  gap: 6px;
+  padding: 14px 16px;
+  border: 1px dashed var(--as-line-strong);
+  border-radius: var(--pc-radius);
+  background: var(--as-cream);
+  overflow-wrap: anywhere;
+}
+
+.pc-so h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.pc-so h3 svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.pc-so-from {
+  font-weight: 400;
+  opacity: 0.75;
+}
+
+.pc-so p,
+.pc-so ul {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.pc-so ul {
+  padding-left: 20px;
+  list-style: disc;
+}
+
+.pc-so-note {
+  font-size: 0.82rem;
+  opacity: 0.75;
+}
+
+.pc-so.is-phishing .pc-so-verdict strong {
+  color: var(--as-danger-ink);
+}
+
+.pc-so.is-legitimate .pc-so-verdict strong {
+  color: var(--as-success-ink);
+}
+
+.pc-so.is-unavailable {
+  color: var(--as-muted);
+}
+
+.pc-so-demos > p {
+  margin: 0 0 8px;
+  font-size: 0.85rem;
+}
+
+.pc-chip.is-demo .pc-chip-kind {
+  background: var(--as-ink);
+  color: var(--as-cream);
+}

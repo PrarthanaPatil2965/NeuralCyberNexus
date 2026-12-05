@@ -156,10 +156,14 @@ returns you to the public analyzer (`/analyze`).
     (SSRF-safe).
 
 - **Optional AI second opinion (not enabled on the live demo).** An operator
-  can enable an LLM layer. Even then, nothing is sent unless the user ticks
-  an opt-in box naming the provider; the text is masked first, the call has
-  a hard deadline (≤ 10 s), and the rule verdict stands on any timeout or
-  error. Details: [docs/PHISHING_ANALYZER.md](docs/PHISHING_ANALYZER.md).
+  can enable an LLM that gives a second opinion in its own card. It never
+  changes the rules score, level, confidence or next steps. On the default
+  (unpaid provider) tier only fictional demo samples are sent; a user's own
+  text is sent only on a declared paid tier and only after the user ticks an
+  opt-in box naming the provider. Text is masked first, the call has a hard
+  deadline (≤ 10 s), and any failure shows "Second opinion unavailable".
+  Details: [docs/PHISHING_ANALYZER.md](docs/PHISHING_ANALYZER.md); measured
+  comparison: [docs/BENCHMARK_PHISHING_LLM.md](docs/BENCHMARK_PHISHING_LLM.md).
 
 ## Honest evaluation
 
@@ -255,7 +259,7 @@ audit log on a volume. See [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ```bash
 python -m pytest -q tests/test_phishing.py       # rules, negations, languages, SSRF, HTTP
-python -m pytest -q tests/test_phishing_llm.py   # optional LLM: consent, masking, timeouts
+python -m pytest -q tests/test_phishing_llm.py   # LLM second opinion: opt-in, isolation, fallbacks
 python -m pytest -q tests/test_doclab.py         # Document Lab: masking, .docx, OCR, uploads
 cd web && npm test                               # client IP trust + rate-limit boundaries
 python scripts/evaluate_phishing.py --gate   # held-out evaluation gate (also in CI)

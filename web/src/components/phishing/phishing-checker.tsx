@@ -18,6 +18,7 @@ import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEven
 import type {
   CheckResponse,
   PhishingAnalysisResponse,
+  PhishingSecondOpinion,
   PhishingFinding,
   PhishingLinkAnalysis,
 } from "@/lib/api/types";
@@ -178,6 +179,49 @@ function useStoredToggle<T extends string | boolean>(key: string, initial: T): [
   return [value, update];
 }
 
+/**
+ * The LLM's opinion, kept visibly apart from the rules verdict. Everything is
+ * rendered as plain text (no HTML), and the gateway has already validated the
+ * shape and stripped control and bidi characters.
+ */
+function SecondOpinionCard({ lang, opinion }: { lang: Lang; opinion: PhishingSecondOpinion }) {
+  const t = UI[lang];
+  const from = opinion.provider_name ? t.soFrom.replaceAll("{provider}", opinion.provider_name) : "";
+  if (opinion.status !== "ok" || !opinion.verdict) {
+    return (
+      <section className="pc-so is-unavailable" aria-label={t.soUnavailable}>
+        <h3><Bot aria-hidden="true" /> {t.soUnavailable}</h3>
+        <p>
+          {(opinion.reason && t.soReasons[opinion.reason]) || t.soReasons.provider_error} {t.soKept}
+        </p>
+      </section>
+    );
+  }
+  const pct = typeof opinion.confidence === "number" ? Math.round(Math.min(1, Math.max(0, opinion.confidence)) * 100) : null;
+  return (
+    <section className={`pc-so is-${opinion.verdict}`} aria-label={t.soTitle}>
+      <h3>
+        <Bot aria-hidden="true" /> {t.soTitle} {from ? <span className="pc-so-from">{from}</span> : null}
+      </h3>
+      <p className="pc-so-verdict">
+        <strong>{t.soVerdicts[opinion.verdict] ?? opinion.verdict}</strong>
+        {pct !== null ? <span> · {t.soConfidence}: {pct}%</span> : null}
+      </p>
+      {opinion.reasons.length ? (
+        <ul>
+          {opinion.reasons.slice(0, 3).map((reason, index) => (
+            <li key={index}>{reason}</li>
+          ))}
+        </ul>
+      ) : (
+        <p className="pc-muted">{t.soNoReasons}</p>
+      )}
+      {opinion.demo ? <p className="pc-muted">{t.soDemo}</p> : null}
+      <p className="pc-so-note">{t.soSeparate}</p>
+    </section>
+  );
+}
+
 export interface PhishingCheckerProps {
   /** Same-origin endpoint: the public rate-limited proxy, or the signed-in workspace proxy. */
   endpoint: string;
@@ -188,9 +232,12 @@ export interface PhishingCheckerProps {
 }
 
 interface LlmStatus {
+  /** Fictional demo samples can be sent for a second opinion. */
   available: boolean;
+  /** The user's own text may be sent, only after they tick the opt-in box. */
+  user_text_allowed: boolean;
   provider_name: string | null;
-  data_shared: string | null;
+  demos: Array<{ id: string; label: string; label_hi: string }>;
 }
 
 export function PhishingChecker({ endpoint, heading = "page", llmStatusEndpoint }: PhishingCheckerProps) {
@@ -198,7 +245,8 @@ export function PhishingChecker({ endpoint, heading = "page", llmStatusEndpoint 
   const [simple, setSimple] = useStoredToggle<boolean>("pc-simple", false);
   const [input, setInput] = useState("");
   const [live, setLive] = useState(false);
-  // Optional external LLM: shown only when configured, always opt-in per check.
+  // Optional external LLM second opinion: shown only when configured, always
+  // opt-in, and rendered apart from the rules result it never changes.
   const [llm, setLlm] = useState<LlmStatus | null>(null);
   const [llmConsent, setLlmConsent] = useState(false);
   const [status, setStatus] = useState<Status>("idle");
@@ -220,7 +268,14 @@ export function PhishingChecker({ endpoint, heading = "page", llmStatusEndpoint 
     fetch(llmStatusEndpoint, { signal: controller.signal, cache: "no-store", headers: { Accept: "application/json" } })
       .then((response) => (response.ok ? response.json() : null))
       .then((data: LlmStatus | null) => {
-        if (data && data.available === true) setLlm(data);
+        if (data && data.available === true) {
+          setLlm({
+            available: true,
+            user_text_allowed: data.user_text_allowed === true,
+            provider_name: typeof data.provider_name === "string" ? data.provider_name : null,
+            demos: Array.isArray(data.demos) ? data.demos : [],
+          });
+        }
       })
       .catch(() => undefined);
     return () => controller.abort();
@@ -238,6 +293,17 @@ export function PhishingChecker({ endpoint, heading = "page", llmStatusEndpoint 
   const run = async (value: string) => {
     const text = value.trim();
     if (!text) return;
+    const consent = llm?.user_text_allowed === true && llmConsent ? { llm_consent: true as const } : {};
+    const body = looksLikeSingleUrl(text)
+      ? { url: text, check_redirects: live, ...consent }
+      : { message: text, check_redirects: live, ...consent };
+    await send(body);
+  };
+
+  /** A fictional sample held on the server, sent by id only. */
+  const runDemo = (id: string) => send({ second_opinion_demo: id }, true);
+
+  const send = async (body: Record<string, unknown>, showSubmitted = false) => {
     inFlight.current?.abort();
     const controller = new AbortController();
     inFlight.current = controller;
@@ -245,13 +311,10 @@ export function PhishingChecker({ endpoint, heading = "page", llmStatusEndpoint 
     setError("");
     setResult(null);
     setAgent(null);
-    const consent = llm?.available === true && llmConsent ? { llm_consent: true as const } : {};
-    const body = looksLikeSingleUrl(text)
-      ? { url: text, check_redirects: live, ...consent }
-      : { message: text, check_redirects: live, ...consent };
     try {
       const data = await postJson<PhishingAnalysisResponse>(endpoint, body, controller.signal);
       if (inFlight.current !== controller) return;
+      if (showSubmitted) setInput(data.submitted_text);
       setResult(data);
       setStatus("done");
       requestAnimationFrame(() => resultRef.current?.focus());
@@ -360,15 +423,13 @@ export function PhishingChecker({ endpoint, heading = "page", llmStatusEndpoint 
           <input type="checkbox" checked={live} onChange={(e) => setLive(e.target.checked)} />
           <span><strong>{t.liveTitle}</strong><small>{t.liveNote}</small></span>
         </label>
-        {llm?.available ? (
+        {llm?.user_text_allowed ? (
           <label className="pc-live pc-llm">
             <input type="checkbox" checked={llmConsent} onChange={(e) => setLlmConsent(e.target.checked)} />
             <span>
               <strong>{t.llmTitle.replaceAll("{provider}", llm.provider_name ?? "an AI service")}</strong>
               <small>
-                {t.llmNote
-                  .replaceAll("{provider}", llm.provider_name ?? "an AI service")
-                  .replaceAll("{data}", llm.data_shared ?? "the message text")}
+                {t.llmNote.replaceAll("{provider}", llm.provider_name ?? "an AI service")}
               </small>
             </span>
           </label>
@@ -395,6 +456,30 @@ export function PhishingChecker({ endpoint, heading = "page", llmStatusEndpoint 
           ))}
         </div>
       </section>
+
+      {llm?.available && llm.demos.length ? (
+        <section className="pc-samples pc-so-demos" aria-label={t.demoTitle}>
+          <h2>{t.demoTitle}</h2>
+          <p className="pc-muted">
+            {t.demoNote.replaceAll("{provider}", llm.provider_name ?? "an AI service")}
+            {llm.user_text_allowed ? null : <> {t.demoOnly}</>}
+          </p>
+          <div>
+            {llm.demos.map((demo) => (
+              <button
+                key={demo.id}
+                type="button"
+                className="pc-chip is-demo"
+                disabled={status === "loading"}
+                onClick={() => void runDemo(demo.id)}
+              >
+                <span className="pc-chip-kind">AI</span>
+                {lang === "hi" ? demo.label_hi : demo.label}
+              </button>
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       <button type="button" className="pc-acted-toggle" aria-expanded={acted} onClick={() => setActed(!acted)}>
         <LifeBuoy aria-hidden="true" /> {t.actedButton}
@@ -447,13 +532,6 @@ export function PhishingChecker({ endpoint, heading = "page", llmStatusEndpoint 
             <p className="pc-summary">{summary}</p>
             {level === "low" && result.risk_score > 0 ? <p className="pc-low-note">{t.lowNote}</p> : null}
             <p className="pc-score-note">{t.scoreNote}</p>
-            {result.llm_status === "timeout" || result.llm_status === "error" ? (
-              <p className="pc-llm-note" role="note">{t.llmFallback}</p>
-            ) : result.llm_status === "ok" && result.llm ? (
-              <p className="pc-llm-note" role="note">
-                {t.llmUsed.replaceAll("{provider}", llm?.provider_name ?? result.llm.provider ?? "AI")}
-              </p>
-            ) : null}
 
             <h3>{t.whyTitle}</h3>
             {topFindings.length ? (
@@ -494,6 +572,10 @@ export function PhishingChecker({ endpoint, heading = "page", llmStatusEndpoint 
               {result.live_checks_requested ? " · live check" : ""}
             </p>
           </article>
+
+          {result.second_opinion && result.second_opinion.status !== "not_requested" ? (
+            <SecondOpinionCard lang={lang} opinion={result.second_opinion} />
+          ) : null}
 
           {agent ? <AgentPanel lang={lang} result={result} agent={agent} /> : null}
 

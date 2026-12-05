@@ -298,12 +298,6 @@ EXPLAIN: dict[str, dict[str, str]] = {
         "simple": "The website is brand new ({days} days old).",
         "simple_hi": "वेबसाइट बिल्कुल नई है ({days} दिन पुरानी)।",
     },
-    "llm_semantic": {
-        "en": "A language-model reading of the message also rated it as likely fraud: {reason}",
-        "hi": "भाषा मॉडल (AI) की जाँच में भी यह मैसेज संभावित ठगी लगा: {reason}",
-        "simple": "An AI reading of the message also found it suspicious.",
-        "simple_hi": "AI जाँच में भी यह मैसेज संदिग्ध लगा।",
-    },
 }
 
 

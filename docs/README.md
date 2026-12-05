@@ -5,8 +5,9 @@
 | Document | What it covers |
 | --- | --- |
 | [../README.md](../README.md) | Overview, live demo, how to run locally, tests |
-| [PHISHING_ANALYZER.md](PHISHING_ANALYZER.md) | Method: indicators, additive score, hard stops, opt-in live check and its external requests, optional LLM (consent, masking, deadline), privacy, rate limits |
+| [PHISHING_ANALYZER.md](PHISHING_ANALYZER.md) | Method: indicators, additive score, hard stops, opt-in live check and its external requests, optional LLM second opinion (separate result, tier and opt-in gates, masking, deadline), privacy, rate limits |
 | [BENCHMARK_PHISHING.md](BENCHMARK_PHISHING.md) | Held-out results, every miss, the unmet 0.85 recall target, the independent OpenPhish check, limits |
+| [BENCHMARK_PHISHING_LLM.md](BENCHMARK_PHISHING_LLM.md) | Rules-only vs the optional LLM second opinion on the held-out split |
 | [DEMO_3MIN.md](DEMO_3MIN.md) | 3-minute judge walkthrough |
 | [QA.md](QA.md) | Judge Q&A |
 | [SMS_ANDROID.md](SMS_ANDROID.md) | Checking incoming SMS automatically on Android |

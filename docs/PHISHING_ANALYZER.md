@@ -68,23 +68,98 @@ This is a bounded redirect and domain-age check, not a reputation lookup. It
 does not run JavaScript or inspect page content. HTTPS encrypts a connection;
 it does not make a domain trustworthy.
 
-## Optional LLM second opinion (off unless configured, always opt-in)
+## Optional LLM second opinion (separate, off unless configured, always opt-in)
 
-- The operator must enable it (`AGENTSHIELD_PHISHING_LLM=1`, a provider and
-  its API key). **It is not enabled on the live demo.**
-- Even when enabled, nothing is sent unless the user ticks the opt-in box,
-  which names the provider and what is shared. The request must carry
-  `llm_consent: true`; any other value is treated as no consent.
-- What is sent: at most 6,000 characters of the message, with phone
-  numbers, emails, Aadhaar, PAN, card and account numbers masked and
-  secret-looking values redacted, wrapped as untrusted data.
-- It can only add a labelled finding, never lower the score.
-- Deadline: `AGENTSHIELD_LLM_TIMEOUT_S` (default 8 s, capped at 10 s),
-  enforced both by the provider client's own request timeout and by a
-  caller-side deadline that does not wait for a stuck worker. On timeout,
-  error or a malformed reply the rule verdict is returned unchanged
-  (`llm_status`: `timeout` / `error`), and the UI says the result is
-  rules-only.
+Every request is checked by the rules only, by default. An LLM can give a
+**second opinion that is shown separately**. It never changes the risk
+score, risk level, confidence, scam type or safe next steps; `engine` is
+always `rules`. **It is not enabled on the live demo.**
+
+**Two gates, both required, before any text leaves the service:**
+
+1. **Server:** the operator sets `AGENTSHIELD_PHISHING_LLM=1`, a provider
+   (`AGENTSHIELD_LLM_PROVIDER`, default `gemini`) and its key. The key stays
+   on the gateway, and the status endpoint never returns it.
+2. **Request:** the request explicitly asks for a second opinion:
+   - `llm_consent: true` asks for one on the user's own text. Any other
+     value means no.
+   - `second_opinion_demo: "<id>"` asks for one on a fictional sample held
+     on the server. The browser sends only the id.
+
+**Provider terms decide whether user text is allowed.** Under the Gemini API
+Additional Terms (effective 23 March 2026), the unpaid tier may use prompts
+to improve Google's products. Human reviewers may read them. The terms
+also say not to submit sensitive, confidential or personal information. So:
+
+- With `AGENTSHIELD_LLM_TIER` unset or `unpaid` (the default), **only the
+  fictional demo samples are ever sent**. A `llm_consent` request returns
+  `second_opinion.status = "unavailable"` with reason
+  `user_text_not_allowed`.
+- Only `AGENTSHIELD_LLM_TIER=paid` lets user text through, and only with
+  `llm_consent: true`. The operator is responsible for that declaration
+  being true. The same terms also require:
+  - Paid Services for users in the EEA, Switzerland and the UK;
+  - API users and the people a client is directed at to be 18 or older.
+
+  The public page does not check age or location.
+
+**What the UI does:**
+
+- **Opt-in box.** Unchecked by default, and shown only when user text is
+  allowed. It names the provider and says that the message leaves this
+  service and is sent to that provider for processing, masked first, under
+  the provider's own terms. It does not claim the provider stores nothing.
+- **Demo buttons.** "Compare with an AI second opinion" runs a fictional
+  sample, so judges can compare the rules result with the model's opinion
+  without sending a personal message.
+- **Result card.** The opinion appears in its own card: verdict
+  (phishing / legitimate / unsure), the model's stated confidence, and up
+  to 3 reasons. Under the rules verdict, never inside it. If anything goes
+  wrong it says "Second opinion unavailable" and the rules result stands.
+
+**What is sent:**
+
+- At most 6,000 characters.
+- Phone numbers, emails, Aadhaar, PAN, card and account numbers are masked,
+  and secret-looking values redacted.
+- The text is wrapped in `<message>` delimiters as untrusted data (a
+  delimiter inside the text is neutralised).
+
+**Output schema:**
+
+- Gemini is called in JSON mode with a response schema.
+- Whatever the provider returns is validated strictly on the gateway. It
+  must be one JSON object with exactly these fields:
+  - `verdict` in `phishing|legitimate|unsure`;
+  - `confidence` a number from 0 to 1;
+  - `reasons`: at most 3 strings.
+- Anything else is discarded (`invalid_output`).
+- Control and bidi characters are stripped, reasons are capped at 200
+  characters, and the UI renders them as plain text.
+
+**Deadline:**
+
+- `AGENTSHIELD_LLM_TIMEOUT_S`: default 8 s, capped at 10 s.
+- The provider call starts before the rules run and overlaps them. The
+  request waits at most until that deadline, counted from the start. It
+  never waits for the worker thread (no executor join).
+- The Gemini client also gets its own HTTP timeout through
+  `HttpOptions(timeout=<ms>)` (google-genai 2.34.0).
+- Default model: `gemini-3.5-flash-lite` with minimal thinking. Override
+  with `AGENTSHIELD_LLM_MODEL`. (`gemini-2.5-flash` answered 404 "no
+  longer available to new users" for the test key on 2026-12-05.)
+
+**Failure handling.** On timeout, provider error, malformed output or a
+disabled configuration, the response carries
+`second_opinion: {status: "unavailable", reason: ...}`, and every rules
+field is identical to a rules-only request.
+
+**Rate limit.** In the public proxy a second opinion costs 2 extra units of
+the per-minute budget.
+
+**Measured impact.** See
+[BENCHMARK_PHISHING_LLM.md](BENCHMARK_PHISHING_LLM.md). Do not read it as a
+claim that the LLM improves detection.
 
 ## Privacy
 

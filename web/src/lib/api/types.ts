@@ -721,6 +721,18 @@ export interface PhishingLinkAnalysis {
   end: number;
 }
 
+export interface PhishingSecondOpinion {
+  status: "not_requested" | "ok" | "unavailable";
+  reason: "disabled" | "user_text_not_allowed" | "timeout" | "provider_error" | "invalid_output" | null;
+  provider: string | null;
+  provider_name: string | null;
+  verdict: "phishing" | "legitimate" | "unsure" | null;
+  confidence: number | null;
+  reasons: string[];
+  demo: string | null;
+  affects_rules_result: false;
+}
+
 export interface PhishingAnalysisResponse {
   analyzed_at: string;
   mode: "message" | "url" | "message_and_url";
@@ -736,10 +748,10 @@ export interface PhishingAnalysisResponse {
   summary: string;
   summary_hi: string;
   confidence: "low" | "medium" | "high";
-  engine: "rules" | "rules+llm";
-  llm: { score: number; reasons: string[]; provider?: string } | null;
-  /** Optional LLM layer outcome: disabled, not_consented, ok, timeout, error. */
-  llm_status?: "disabled" | "not_consented" | "ok" | "timeout" | "error";
+  /** Always "rules": the score, level, confidence and steps never use an LLM. */
+  engine: "rules";
+  /** Optional LLM second opinion, shown separately; never changes the fields above. */
+  second_opinion?: PhishingSecondOpinion;
   top_reasons: string[];
   findings: PhishingFinding[];
   links: PhishingLinkAnalysis[];

@@ -23,8 +23,12 @@ export const runtime = "nodejs";
  *  - 12,000-character message / 2,048-character URL cap,
  *  - per-IP sliding-window rate limit (IP from X-Forwarded-For only when
  *    ASG_TRUST_PROXY_HEADERS=1; otherwise one shared bucket),
- *  - live redirect / domain-age checks get a smaller budget.
+ *  - live redirect / domain-age checks and LLM second opinions cost more of
+ *    the budget; llm_consent is forwarded only when it is exactly true, and a
+ *    second-opinion demo is forwarded only as a sample id.
  */
+const DEMO_ID = /^[a-z0-9_]{1,40}$/;
+
 function fail(detail: string, status: number, headers?: Record<string, string>) {
   return NextResponse.json({ detail }, { status, headers: { "Cache-Control": "no-store", ...headers } });
 }
@@ -45,26 +49,32 @@ export async function POST(request: Request) {
   }
   if (!parsed || typeof parsed !== "object") return fail("The request could not be read.", 400);
   const input = parsed as Record<string, unknown>;
-  const message = typeof input.message === "string" ? input.message : "";
-  const url = typeof input.url === "string" ? input.url : "";
-  if (!message.trim() && !url.trim()) return fail("Paste a message or a link to check.", 400);
+  // A fictional sample held on the gateway, sent only by its id.
+  const demo =
+    typeof input.second_opinion_demo === "string" && DEMO_ID.test(input.second_opinion_demo)
+      ? input.second_opinion_demo
+      : null;
+  const message = demo ? "" : typeof input.message === "string" ? input.message : "";
+  const url = demo ? "" : typeof input.url === "string" ? input.url : "";
+  if (!demo && !message.trim() && !url.trim()) return fail("Paste a message or a link to check.", 400);
   if (message.length > MAX_MESSAGE_CHARS) return fail(TOO_LONG, 413);
   if (url.length > MAX_URL_CHARS) return fail("That link is too long. Paste up to 2,048 characters.", 413);
-  const live = input.check_redirects === true;
+  const live = !demo && input.check_redirects === true;
+  // Only an explicit opt-in from the user may let the gateway call an external LLM.
+  const consent = !demo && input.llm_consent === true;
 
-  // A live check makes outbound requests, so it costs more of the budget.
-  const wait = rateLimited(`analyze:${clientIp(request)}`, live ? 3 : 1);
+  // Live checks and second opinions make outbound requests, so they cost more.
+  const cost = (live ? 3 : 1) + (demo || consent ? 2 : 0);
+  const wait = rateLimited(`analyze:${clientIp(request)}`, cost);
   if (wait) {
     return fail(`Too many checks from this connection. Try again in ${wait} seconds.`, 429, {
       "Retry-After": String(wait),
     });
   }
 
-  const body: { message?: string; url?: string; check_redirects: boolean; llm_consent?: true } = {
-    check_redirects: live,
-  };
-  // Only an explicit opt-in from the user may let the gateway call an external LLM.
-  if (input.llm_consent === true) body.llm_consent = true;
+  const body: Parameters<typeof analyzeOnGateway>[0] = { check_redirects: live };
+  if (consent) body.llm_consent = true;
+  if (demo) body.second_opinion_demo = demo;
   if (message.trim()) body.message = message;
   if (url.trim()) body.url = url;
 

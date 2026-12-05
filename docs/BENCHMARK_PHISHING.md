@@ -186,6 +186,7 @@ false-positive measurement on real benign SMS. **Status: UNVERIFIED.**
 - Adversaries adapting to the published rules.
 - Images, voice calls, QR images (only the text "scan this QR" is analysed),
   attachments' contents and page content behind links.
-- Live checks (redirects, domain age) and the optional LLM layer are off
-  during evaluation.
+- Live checks (redirects, domain age) and the optional LLM second opinion
+  are off during evaluation. The second opinion is compared separately in
+  [BENCHMARK_PHISHING_LLM.md](BENCHMARK_PHISHING_LLM.md).
 - Bare links on free hosting (see the OpenPhish check above).

@@ -38,10 +38,12 @@ itself are ignored; malformed values fall back to one shared bucket. Without
 the flag, every visitor shares one rate-limit bucket.
 
 The live link check (redirects and RDAP domain age via `rdap.org`) only
-contacts public addresses on ports 80 and 443. The optional LLM layer stays
-off unless `AGENTSHIELD_PHISHING_LLM=1` and a provider key are set on the
-gateway, and even then it is used only for checks where the user opted in.
-It is not enabled on the live demo.
+contacts public addresses on ports 80 and 443. The optional LLM second
+opinion stays off unless `AGENTSHIELD_PHISHING_LLM=1` and a provider key are
+set on the gateway. With `AGENTSHIELD_LLM_TIER` unset (unpaid) it sends only
+fictional demo samples; user text needs `AGENTSHIELD_LLM_TIER=paid` and the
+user's opt-in. Set `paid` only if the provider account really is on paid
+terms. It is not enabled on the live demo.
 
 Image uploads in Document Lab need Tesseract, which the gateway
 [Dockerfile](../Dockerfile) installs (`tesseract-ocr`, English and Hindi).

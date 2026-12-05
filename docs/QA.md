@@ -42,19 +42,32 @@ Rules give these properties:
 - free to run and offline;
 - unaffected by prompt injection in the message.
 
-There is an optional LLM layer (`AGENTSHIELD_PHISHING_LLM=1`), **not
-enabled on the live demo**. Even when an operator enables it, the user must
-tick an opt-in box that names the provider before anything is sent, and the
-text is masked (phone, email, Aadhaar, PAN, card and account numbers) first.
-It can only add a labelled finding, never lower a score. It has a hard
-deadline (at most 10 s) and falls back to rules on a timeout, a failure or a
-malformed reply.
+There is an optional LLM **second opinion** (`AGENTSHIELD_PHISHING_LLM=1`),
+**not enabled on the live demo**. It is shown in its own card and never
+changes the rules score, level, confidence or next steps.
+
+- On the default (unpaid provider) tier, only fictional demo samples held
+  on the server are sent.
+- A user's own text is sent only on a declared paid tier, and only after
+  the user ticks an opt-in box. The box names the provider and says the text
+  leaves the service.
+- Text is masked first (phone, email, Aadhaar, PAN, card and account
+  numbers).
+- It has a hard deadline (at most 10 s). On a timeout, provider error or a
+  reply that fails the strict schema it shows "Second opinion unavailable".
+
+On the 112-sample held-out set (one run, 5 December 2026) the model flagged
+all 13 phishing messages the rules missed, with no false positives. That set
+is small and was written by the team, so it is not evidence of real-world
+performance, and the verdict stays rules-only; see
+[BENCHMARK_PHISHING_LLM.md](BENCHMARK_PHISHING_LLM.md).
 
 **Can a scammer's message manipulate the checker?**
 
 Not the rule engine: the text is only pattern-matched, never executed or
-followed. The LLM prompt wraps the message as untrusted data and accepts only
-a JSON score. Tests cover a reply of "ignore previous instructions".
+followed. The LLM prompt wraps the message as untrusted data, and
+the reply must pass a strict schema (verdict, confidence, at most 3 reasons).
+Even a manipulated opinion cannot change the rules result. Tests cover a reply of "ignore previous instructions".
 
 **Do you open the links?**
 

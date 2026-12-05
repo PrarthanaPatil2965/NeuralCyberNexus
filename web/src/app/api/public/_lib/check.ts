@@ -43,21 +43,39 @@ export type GatewayResult =
   | { ok: true; status: number; text: string; contentType: string }
   | { ok: false; detail: string };
 
+export interface LlmDemo {
+  id: string;
+  label: string;
+  label_hi: string;
+}
+
 export interface LlmStatus {
+  /** Operator enabled it and a key is set: the fictional demos can be sent. */
   available: boolean;
+  /** Operator also declared a paid tier: a user's own text may be sent on opt-in. */
+  user_text_allowed: boolean;
   provider: string | null;
   provider_name: string | null;
   data_shared: string | null;
+  demos: LlmDemo[];
   requires_consent: boolean;
 }
 
 const LLM_UNAVAILABLE: LlmStatus = {
   available: false,
+  user_text_allowed: false,
   provider: null,
   provider_name: null,
   data_shared: null,
+  demos: [],
   requires_consent: true,
 };
+
+function isDemo(value: unknown): value is LlmDemo {
+  if (!value || typeof value !== "object") return false;
+  const item = value as Record<string, unknown>;
+  return typeof item.id === "string" && typeof item.label === "string" && typeof item.label_hi === "string";
+}
 
 /** The gateway's optional-LLM status; any failure reads as unavailable. */
 export async function llmStatusOnGateway(): Promise<LlmStatus> {
@@ -70,11 +88,14 @@ export async function llmStatusOnGateway(): Promise<LlmStatus> {
     });
     if (!response.ok) return LLM_UNAVAILABLE;
     const data = (await response.json()) as Partial<LlmStatus>;
+    const available = data.available === true;
     return {
-      available: data.available === true,
+      available,
+      user_text_allowed: available && data.user_text_allowed === true,
       provider: typeof data.provider === "string" ? data.provider : null,
       provider_name: typeof data.provider_name === "string" ? data.provider_name : null,
       data_shared: typeof data.data_shared === "string" ? data.data_shared : null,
+      demos: available && Array.isArray(data.demos) ? data.demos.filter(isDemo).slice(0, 8) : [],
       requires_consent: true,
     };
   } catch {
@@ -88,6 +109,7 @@ export async function analyzeOnGateway(body: {
   url?: string;
   check_redirects: boolean;
   llm_consent?: true;
+  second_opinion_demo?: string;
 }): Promise<GatewayResult> {
   try {
     const response = await fetch(`${GATEWAY}/v1/phishing/analyze`, {

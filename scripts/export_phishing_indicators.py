@@ -74,8 +74,6 @@ def collect() -> dict[str, object]:
 
     indicators = []
     for key, text in phishing_text.EXPLAIN.items():
-        if key == "llm_semantic":
-            continue  # optional, operator-enabled, never part of the defined set
         if key not in group_of:
             raise SystemExit(f"indicator {key!r} has wording but no rule in the engine")
         filled = phishing_text.explain(key, **EXAMPLES)
@@ -89,7 +87,7 @@ def collect() -> dict[str, object]:
             "detail": filled["en"],
             "detailHi": filled["hi"],
         })
-    missing = sorted(set(group_of) - {i["key"] for i in indicators} - {"llm_semantic"})
+    missing = sorted(set(group_of) - {i["key"] for i in indicators})
     if missing:
         raise SystemExit(f"rules without plain-language wording: {missing}")
 

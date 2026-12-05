@@ -447,6 +447,7 @@ def _enable_llm(monkeypatch, reply):
     monkeypatch.setenv("AGENTSHIELD_PHISHING_LLM", "1")
     monkeypatch.setenv("AGENTSHIELD_LLM_PROVIDER", "groq")
     monkeypatch.setenv("GROQ_API_KEY", "test-key")
+    monkeypatch.setenv("AGENTSHIELD_LLM_TIER", "paid")
     from agentshield.detection import llm_detector
 
     def complete(self, prompt):
@@ -458,21 +459,21 @@ def _enable_llm(monkeypatch, reply):
     monkeypatch.setattr(llm_detector.LLMDetector, "_complete", complete)
 
 
-def test_llm_layer_adds_a_labelled_finding(monkeypatch):
-    _enable_llm(monkeypatch, '{"score": 0.9, "reasons": ["impersonates a bank"]}')
+def test_llm_second_opinion_is_separate(monkeypatch):
+    baseline = run("Hello, please check the attached note.")
+    _enable_llm(monkeypatch, '{"verdict": "phishing", "confidence": 0.9, "reasons": ["impersonates a bank"]}')
     result = run("Hello, please check the attached note.", llm_consent=True)
-    assert result["engine"] == "rules+llm"
-    assert "llm_semantic" in keys(result)
-    assert result["llm"]["score"] == 0.9
+    assert result["engine"] == "rules"
+    assert result["second_opinion"]["verdict"] == "phishing"
+    assert result["risk_score"] == baseline["risk_score"] and keys(result) == keys(baseline)
 
 
-def test_llm_layer_never_lowers_the_rule_score(monkeypatch):
+def test_llm_second_opinion_never_lowers_the_rule_score(monkeypatch):
     baseline = run(HIGH_MESSAGES[0])["risk_score"]
-    _enable_llm(monkeypatch, '{"score": 0.0, "reasons": ["looks fine"]}')
+    _enable_llm(monkeypatch, '{"verdict": "legitimate", "confidence": 1.0, "reasons": ["looks fine"]}')
     result = run(HIGH_MESSAGES[0], llm_consent=True)
-    assert result["engine"] == "rules+llm"
+    assert result["second_opinion"]["verdict"] == "legitimate"
     assert result["risk_score"] == baseline
-    assert "llm_semantic" not in keys(result)
 
 
 @pytest.mark.parametrize("reply", [
@@ -481,17 +482,20 @@ def test_llm_layer_never_lowers_the_rule_score(monkeypatch):
     '{"score": 7}',
 ])
 def test_llm_failures_fall_back_to_rules(monkeypatch, reply):
+    baseline = run(HIGH_MESSAGES[0])["risk_score"]
     _enable_llm(monkeypatch, reply)
     result = run(HIGH_MESSAGES[0], llm_consent=True)
-    assert result["engine"] == "rules"
-    assert "llm_semantic" not in keys(result)
+    assert result["engine"] == "rules" and result["risk_score"] == baseline
+    assert result["second_opinion"]["status"] == "unavailable"
 
 
 def test_llm_layer_off_without_key(monkeypatch):
     monkeypatch.setenv("AGENTSHIELD_PHISHING_LLM", "1")
     monkeypatch.setenv("AGENTSHIELD_LLM_PROVIDER", "groq")
     monkeypatch.delenv("GROQ_API_KEY", raising=False)
-    assert run(HIGH_MESSAGES[0])["engine"] == "rules"
+    result = run(HIGH_MESSAGES[0], llm_consent=True)
+    assert result["engine"] == "rules"
+    assert result["second_opinion"]["reason"] == "disabled"
 
 
 # ------------------------------------------------------------ AI agent hook
