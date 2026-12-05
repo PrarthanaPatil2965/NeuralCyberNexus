@@ -808,8 +808,8 @@ def phishing_analyze(body: dict) -> dict:
 
 @app.get("/v1/phishing/evaluation", dependencies=[Depends(require_api_key)])
 def phishing_evaluation() -> dict:
-    """Return local fixture metrics without making live URL requests."""
-    return phishing.evaluate_fixture_set()
+    """Return blind held-out metrics of the labelled set (offline, rules only)."""
+    return phishing.evaluate_dataset("heldout")
 
 
 @app.get("/v1/document/status", dependencies=[Depends(require_api_key)])

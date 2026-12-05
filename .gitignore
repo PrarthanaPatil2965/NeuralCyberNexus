@@ -22,3 +22,6 @@ audit.log.jsonl.*
 
 # Local Python virtualenv
 .venv/
+
+# Public phishing corpora (licensed separately; fetched by scripts/fetch_public_phishing_data.py)
+agentshield/data/eval/public/

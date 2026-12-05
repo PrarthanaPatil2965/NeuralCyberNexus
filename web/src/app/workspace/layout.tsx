@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "../workspace.css";
 import "./phishing.css";
+import "../phishing-checker.css";
 import { WorkspaceShell } from "@/components/workspace/workspace-shell";
 
 export const metadata: Metadata = {

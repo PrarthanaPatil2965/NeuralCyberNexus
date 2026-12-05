@@ -51,7 +51,8 @@ services:
     rootDir: web
     buildCommand: npm ci && npm run build
     startCommand: npm run start
-    healthCheckPath: /login
+    # The public, no-login scam checker; also proves the page renders.
+    healthCheckPath: /analyze
     disk:
       name: agentshield-web-sessions
       mountPath: /var/data
@@ -61,6 +62,12 @@ services:
         value: "22"
       - key: ASG_SESSION_STORE
         value: /var/data/sessions.json
+      # Render's proxy overwrites X-Forwarded-For, so the per-IP limits on
+      # /api/public/analyze and login can trust it.
+      - key: ASG_TRUST_PROXY_HEADERS
+        value: "1"
+      - key: ASG_PUBLIC_ANALYZE_PER_MIN
+        value: "20"
       # host:port of the private gateway; the proxy adds http://.
       - key: AGENTSHIELD_API_URL
         fromService:

@@ -175,7 +175,7 @@ export function DocumentLabClient() {
   return (
     <div className="ws-stack">
       <PageHeader
-        eyebrow="Document Lab"
+        eyebrow="Protect AI agents · Document Lab"
         title={
           <>
             Upload a document.{" "}

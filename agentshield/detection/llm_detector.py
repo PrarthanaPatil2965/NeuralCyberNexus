@@ -76,8 +76,12 @@ def _redact(value):
 
 class LLMDetector(Detector):
     def __init__(self, provider: str = "gemini", threshold: float = 0.5,
-                 model: str | None = None, timeout_s: float = 8.0) -> None:
+                 model: str | None = None, timeout_s: float = 8.0,
+                 system_prompt: str | None = None) -> None:
         self.timeout_s = timeout_s
+        # Reused by the phishing analyzer's optional semantic layer with its
+        # own classifier prompt; the agent firewall keeps the default.
+        self.system_prompt = system_prompt or _SYSTEM
         self.provider = provider.lower()
         self.threshold = threshold
         self.model = model
@@ -178,7 +182,7 @@ class LLMDetector(Detector):
             json={
                 "model": model,
                 "messages": [
-                    {"role": "system", "content": _SYSTEM},
+                    {"role": "system", "content": self.system_prompt},
                     {"role": "user", "content": prompt},
                 ],
                 "temperature": 0,
@@ -205,7 +209,7 @@ class LLMDetector(Detector):
         client = genai.Client(api_key=key)
         resp = client.models.generate_content(
             model=self.model or "gemini-2.0-flash",
-            contents=f"{_SYSTEM}\n\n{prompt}",
+            contents=f"{self.system_prompt}\n\n{prompt}",
         )
         return resp.text or ""
 

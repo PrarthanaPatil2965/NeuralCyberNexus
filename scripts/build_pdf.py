@@ -208,7 +208,7 @@ def main() -> int:
         PageBreak(),
     ]
     chapters = ["docs/PITCH.md", "README.md", "docs/ARCHITECTURE.md",
-                "THREAT_MODEL.md", "docs/RED_LOOP_REPORT.md",
+                "THREAT_MODEL.md", "docs/archive/RED_LOOP_REPORT.md",
                 "docs/DEMO_SCRIPT.md"]
     for ch in chapters:
         story += md_to_flowables(ROOT / ch, s)

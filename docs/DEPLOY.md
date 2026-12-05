@@ -8,7 +8,36 @@ AgentShield runs as **two services**:
 | `web` | Next.js site + operator console. Public; its server-side `/api` proxy is the only thing the browser talks to. | [web/Dockerfile](../web/Dockerfile) |
 
 **Status: NOT YET DEPLOYED.** No public URL exists for this repo. Everything
-below was verified locally only (see "What was verified" at the end).
+below was verified locally only (see "What was verified" at the end). When a
+deployment exists, put its URL at the top of the README.
+
+## Public scam checker (`/analyze`)
+
+`/` redirects to `/analyze`, a no-login page that checks a pasted message or
+link. The browser calls the web service's `/api/public/analyze`. That route
+forwards to the gateway's `/v1/phishing/analyze` with the server-held key and
+applies these limits:
+
+- same-origin requests only;
+- JSON only, 12,000-character message / 2,048-character URL cap;
+- per-IP sliding window, `ASG_PUBLIC_ANALYZE_PER_MIN` (default 20). A live
+  link check costs 3.
+
+**Set `ASG_TRUST_PROXY_HEADERS=1` behind a proxy that overwrites
+`X-Forwarded-For`.** This applies on Render, Railway and Fly. Without it,
+every visitor shares one rate-limit bucket.
+
+The live link check (redirects and RDAP domain age) only contacts public
+addresses on ports 80 and 443. The optional LLM layer stays off unless
+`AGENTSHIELD_PHISHING_LLM=1` and a provider key are set on the gateway.
+
+After a deploy, run:
+
+```bash
+WEB_URL=https://<web-service> scripts/smoke.sh
+# with direct gateway checks too:
+WEB_URL=... GATEWAY_URL=... AGENTSHIELD_API_KEY=... scripts/smoke.sh
+```
 
 ## State and secrets (all platforms)
 

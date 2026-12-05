@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { readSession } from "@/app/api/_lib/sessions";
-import { SHOW_PUBLIC_SITE, WORKSPACE_HOME, isWorkspacePathVisible } from "@/lib/feature-scope";
+import { PUBLIC_HOME, SHOW_PUBLIC_SITE, WORKSPACE_HOME, isWorkspacePathVisible } from "@/lib/feature-scope";
 
 /**
  * Page gate (M10): the workspace console is only rendered for a signed-in
@@ -8,10 +8,11 @@ import { SHOW_PUBLIC_SITE, WORKSPACE_HOME, isWorkspacePathVisible } from "@/lib/
  * every data route, so this is not a client-side flag.
  */
 export function proxy(request: NextRequest) {
-  // Public homepage is out of scope for now: send visitors to the console.
+  // The marketing homepage is out of scope for now: "/" opens the public,
+  // no-login scam checker (/analyze is not matched below, so never gated).
   if (request.nextUrl.pathname === "/") {
     if (SHOW_PUBLIC_SITE) return NextResponse.next();
-    return NextResponse.redirect(new URL(WORKSPACE_HOME, request.url));
+    return NextResponse.redirect(new URL(PUBLIC_HOME, request.url));
   }
   // Pages outside the current website scope are not served (see feature-scope).
   if (!isWorkspacePathVisible(request.nextUrl.pathname)) {

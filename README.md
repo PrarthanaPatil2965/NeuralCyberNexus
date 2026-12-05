@@ -1,31 +1,124 @@
-# 🛡️ AgentShield
+# 🛡️ AgentShield: Scam & Phishing Checker
 
-**Secure the agent, not just the prompt.**
+[![Phishing eval](https://github.com/PrarthanaPatil2965/NeuralCyberNexus/actions/workflows/phishing.yml/badge.svg?branch=hackathon)](https://github.com/PrarthanaPatil2965/NeuralCyberNexus/actions/workflows/phishing.yml)
 
-A policy enforcement point that sits between an AI agent and its tools. Every
-tool call the agent tries to make is inspected *before it runs* and gets an
-explicit, logged decision: **ALLOW**, **DENY**, or **REQUIRE_APPROVAL** —
-fail-closed by default.
+**Live demo:** not deployed yet. Run it locally (below). When deployed, the
+URL goes here. See [docs/DEPLOY.md](docs/DEPLOY.md).
 
-Most LLM defenses filter text going *into* the model. They can be talked
-around, because the attacker and the defender are writing to the same prompt.
-AgentShield enforces at the **tool-call boundary**, below the model, where the
-agent cannot reason its way past the policy. We assume an injection may
-succeed — and make sure it still can't *do* anything.
+**Paste a suspicious SMS, WhatsApp message, email or link. Get a clear
+verdict, the top three reasons, and what to do next, in English or Hindi.**
 
-## The 30-second version
+Built for the scams people in India actually receive: fake KYC updates, UPI
+"refunds", India Post parcel fees, electricity disconnection threats, WFH /
+Telegram task jobs, "scan this QR to receive money", CEO / vendor bank-detail
+changes, prize / lottery messages and "digital arrest" calls.
 
-**Judges:** start with [docs/JUDGE_GUIDE.md](docs/JUDGE_GUIDE.md), a
-3-minute click path. **Not yet deployed:** there is no public demo URL;
-run it locally with `scripts/compose_env.sh && docker compose up --build`.
-**Web console (local):** run the gateway (`uvicorn agentshield.gateway.app:app`),
-then `cd web && npm install && npm run dev` and open `http://localhost:3000`.
-The homepage "Try a decision" sends real calls to the gateway; `/workspace` is
-the operator console (overview, Document Lab, Phishing Analyzer, approvals,
-red team, audit, and evidence). The dedicated phishing workflow explains
-message and URL warning signs separately from prompt injection in documents;
-see [docs/PHISHING_ANALYZER.md](docs/PHISHING_ANALYZER.md).
-**One-command run:** `python -m examples.demo` (5 scenarios, keyless).
+## What it does
+
+- **Verdict card (mobile-first).** It shows:
+  - the risk level and a 0 to 100 score;
+  - the likely scam type;
+  - a one-sentence summary;
+  - the top 3 reasons;
+  - safe next steps.
+- **English / हिंदी toggle and "Explain simply" mode.** Detection covers
+  English, Hindi, Hinglish and Kannada.
+- **Defanged links.** For example `hxxps://sbi-kyc[.]in`. Links are never
+  clickable and have a copy button.
+- **"I already clicked, paid or shared an OTP" checklist:**
+  - call your bank on its official number;
+  - block cards and UPI;
+  - change passwords;
+  - call **1930**;
+  - report at **cybercrime.gov.in**;
+  - report the number on **Sanchar Saathi (Chakshu)**.
+- **Download report:** a one-page printable summary.
+- **"If an AI assistant read this."** The same message is sent to
+  AgentShield's policy engine as an *untrusted* request for the action it asks
+  for (`transfer_funds`, `share_otp` or `send_email`). It shows that an AI
+  email or payment assistant would be **blocked** or **held for approval**.
+- **Public, no login.** `/` opens `/analyze`. A server proxy adds the per-IP
+  rate limit and the 12,000-character cap.
+
+## How it decides (transparent, deterministic, offline by default)
+
+[agentshield/phishing.py](agentshield/phishing.py) is a rule engine.
+
+- **Scoring.**
+  - Each signal adds visible points, counted once per signal and capped at
+    100.
+  - Bands: Low < 25, Medium 25 to 49, High 50 to 74, Critical ≥ 75.
+  - "Likely scam" means a score ≥ 50.
+- **Hard stops.** These force at least 55:
+  - an OTP / PIN / password request;
+  - a lookalike or homoglyph domain;
+  - `user@host` URL tricks;
+  - a brand-name vs. link mismatch.
+- **Signals covered.**
+  - Scam patterns: KYC, disconnection, parcel fee, job / task, upfront fee,
+    QR-to-receive, UPI collect / PIN, digital arrest, prize, gift card /
+    crypto, guaranteed returns, bank-detail change.
+  - Message signals: unknown UPI IDs, callback numbers, spoofed sender and
+    Reply-To headers, SPF / DKIM failures.
+  - URL tricks: shorteners, IP literals, punycode, risky TLDs, free hosting.
+- **Negations.** "Never share your OTP" is not a request, in all four
+  languages.
+- **Opt-in live check.**
+  - It follows redirects and looks up domain age via RDAP.
+  - It contacts public addresses only, on ports 80 and 443.
+  - Every hop is re-validated and connections are pinned to the checked IP
+    (SSRF-safe).
+- **Optional LLM layer.** Set `AGENTSHIELD_PHISHING_LLM=1` plus a provider
+  key. It can only *add* a labelled finding, never lower the score, and it
+  falls back to rules on any error.
+
+## Honest evaluation
+
+The labelled set has 225 hand-written samples (42% legitimate; English,
+Hindi, Hinglish and Kannada) with a frozen 50/50 split. Rules were tuned on
+`train` only. **Blind held-out (n=112): precision 1.00, recall 0.80, F1 0.89,
+false-positive rate 0.00.** Full tables and every miss are in
+[docs/BENCHMARK_PHISHING.md](docs/BENCHMARK_PHISHING.md).
+
+This is a small self-written set, **not a real-world detection rate**. Recall
+is below the 0.85 target. The CI gate is a regression guard: held-out recall
+≥ 0.78 and FPR ≤ 0.08.
+
+```bash
+python scripts/evaluate_phishing.py --gate     # train + held-out, CI gate
+python -m pytest -q tests/test_phishing.py     # rules, negations, languages, SSRF, HTTP
+```
+
+## Run it locally
+
+```bash
+python -m venv .venv && .venv/Scripts/pip install -r requirements.txt   # (bin/ on macOS/Linux)
+cp .env.example .env            # set AGENTSHIELD_API_KEY (any long random string)
+.venv/Scripts/python -m uvicorn agentshield.gateway.app:app --port 8000
+cd web && cp .env.example .env.local && npm install && npm run dev
+# open http://localhost:3000  → /analyze (no login)
+WEB_URL=http://localhost:3000 scripts/smoke.sh
+```
+
+Docs:
+
+- [docs/PHISHING_ANALYZER.md](docs/PHISHING_ANALYZER.md): method.
+- [docs/DEMO_3MIN.md](docs/DEMO_3MIN.md): demo script.
+- [docs/QA.md](docs/QA.md): judge Q&A.
+- [docs/PHISHING_BUSINESS.md](docs/PHISHING_BUSINESS.md): who it is for.
+
+---
+
+# Protect AI agents (AgentShield core)
+
+The signed-in console (`/login`) also contains **Document Lab**. It finds
+instructions hidden in untrusted documents and decides every action an AI
+agent tries to take because of them.
+
+AgentShield is a policy enforcement point between an AI agent and its tools.
+Every tool call is inspected *before it runs* and gets an explicit, logged
+decision: **ALLOW**, **DENY** or **REQUIRE_APPROVAL**. It fails closed by
+default.
 
 | Metric (frozen 84-case bench, `docs/BENCHMARK.md`) | OFF (bypass) | ON (enforced) |
 |---|---|---|
@@ -34,13 +127,8 @@ see [docs/PHISHING_ANALYZER.md](docs/PHISHING_ANALYZER.md).
 | high-impact approval correctness | — | 100% |
 | decision latency p50 / p95 | — | 0.579ms / 1.335ms |
 
-Code layer in one line: `patchproof sarif` proves each finding with an
-exploit and fails the PR unless everything confirmed is fixed —
-16 alerts → 8 confirmed → 8 fixed across both fixtures (85/85 variant
-payloads blocked). Full gates: `python -m pytest -q` (268 passed,
-1 skipped) and `python -m secureai eval --once` (8/8).
-
----
+These figures come from the frozen agent-security benchmark, not from the
+phishing checker.
 
 ## Why this exists
 
@@ -82,7 +170,7 @@ python -m pytest -q
 # langgraph (pip install takes a few minutes; first RAG run downloads the
 # ~80MB ONNX embedding model once). New demos: python -m examples.rag_demo
 # (RAG + graph, 6 beats). Full map: docs/ARCHITECTURE.md. Red-team evidence:
-# docs/RED_LOOP_REPORT.md + docs/red_loop_ledger.csv (Excel-readable).
+# docs/archive/RED_LOOP_REPORT.md + docs/red_loop_ledger.csv (Excel-readable).
 # Print pack: docs/AgentShield_end_to_end.pdf (rebuild: python
 # scripts/build_pdf.py — needs reportlab).
 # Semgrep lives OUTSIDE .venv (it pins mcp==1.29.0):

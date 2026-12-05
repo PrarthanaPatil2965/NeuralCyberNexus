@@ -22,7 +22,7 @@ then by **why we win**.
 | **Completeness vs. the PS** | Every required item present? | Sections C (PS-1) and D (PS-2) below — each requirement mapped to a file. |
 | **Novelty / differentiation** | Is this missing from the market? | Section F. The tool-boundary + response-sanitization + closed loop combination is the moat. |
 | **Correctness / rigor** | Proof, not claims | Test suite (25+ test files); evaluation scorecard with acceptance gates + independent grader; benchmark (`docs/BENCHMARK.md`). |
-| **Security of the tool itself** | Did they secure their own tool? | `SECURITY_AUDIT_REPORT.md`, `SECURITY_CHECKLIST.md`, `THREAT_MODEL.md`; fail-closed everywhere; redacted audit. |
+| **Security of the tool itself** | Did they secure their own tool? | `docs/archive/SECURITY_AUDIT_REPORT.md`, `SECURITY_CHECKLIST.md`, `THREAT_MODEL.md`; fail-closed everywhere; redacted audit. |
 | **Presentation / clarity** | Can they explain it fast? | `docs/PITCH.md`, `docs/DEMO_SCRIPT.md`, `docs/SECUREAI_90_SECOND_DEMO.md`, architecture SVG/PDF. |
 | **Production-readiness** | Could this ship? | Dockerfile, docker-compose, `render.yaml`, `requirements.lock`, audit backends (Postgres/Redis), `docs/SCALABILITY.md`, `docs/DEPLOY.md`. |
 

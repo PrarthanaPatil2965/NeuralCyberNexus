@@ -31,15 +31,18 @@ differently to HEAD than to browser GET requests. The analyzer does not execute
 JavaScript, inspect page content, or prove that a site is safe. HTTPS encrypts
 a connection but does not establish that a domain is trustworthy.
 
-## Labeled fixtures
+## Labelled evaluation set
 
-`agentshield/data/phishing_messages.jsonl` contains a small, balanced English
-and Hindi development fixture set. Run the local evaluation with:
+`agentshield/data/eval/phishing_eval.jsonl` holds 225 hand-written, labelled
+messages and URLs (Indian context; English, Hindi, Hinglish and Kannada),
+split 50/50 into `train` and `heldout`. Rules were tuned on `train` only.
+Regenerate it with `python scripts/build_phishing_eval.py` (splits are frozen)
+and score it with:
 
 ```powershell
-python scripts/evaluate_phishing.py
+python scripts/evaluate_phishing.py          # train + held-out
+python scripts/evaluate_phishing.py --gate   # CI regression gate
 ```
 
-The fixture metrics help catch obvious false positives during development.
-They are not an independently sourced benchmark and should not be presented as
-real-world detection rates.
+Results and limits are in [BENCHMARK_PHISHING.md](BENCHMARK_PHISHING.md).
+They describe this set only and are not real-world detection rates.

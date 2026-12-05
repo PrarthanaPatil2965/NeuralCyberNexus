@@ -106,16 +106,16 @@ export const allWorkspaceNavGroups: WorkspaceNavGroup[] = [
     label: "Testing",
     items: [
       {
-        href: "/workspace/document-lab",
-        label: "Document Lab",
-        description: "Upload a document: every action decided, the attacked code fixed",
-        icon: FileSearch,
+        href: "/workspace/phishing",
+        label: "Scam & Phishing Checker",
+        description: "Check suspicious SMS, WhatsApp, email and links",
+        icon: Link2,
       },
       {
-        href: "/workspace/phishing",
-        label: "Phishing Analyzer",
-        description: "Triage suspicious messages, senders, and links",
-        icon: Link2,
+        href: "/workspace/document-lab",
+        label: "Protect AI agents",
+        description: "Document Lab: stop instructions hidden in untrusted files",
+        icon: FileSearch,
       },
       {
         href: "/workspace/redteam",

@@ -1,0 +1,30 @@
+# Phishing analyzer gate: tests + blind held-out benchmark.
+# Fails if held-out recall or false-positive rate regress (thresholds live in
+# scripts/evaluate_phishing.py and are documented in docs/BENCHMARK_PHISHING.md).
+
+name: Phishing eval
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  phishing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install the lock (hash-checked)
+        run: |
+          pip install --require-hashes -r requirements.lock
+          pip install --require-hashes -r requirements-dev.lock
+      - name: Phishing tests (rules, negations, languages, SSRF, HTTP)
+        run: python -m pytest -q -p no:cacheprovider tests/test_phishing.py
+      - name: Held-out benchmark gate
+        run: python scripts/evaluate_phishing.py --gate

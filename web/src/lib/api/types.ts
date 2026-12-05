@@ -621,15 +621,61 @@ export interface DocumentAnalysis {
 
 export type PhishingRiskLevel = "low" | "medium" | "high" | "critical";
 
+export interface PhishingMatch {
+  phrase: string;
+  source: "message" | "url";
+  start: number;
+  end: number;
+}
+
 export interface PhishingFinding {
   key: string;
   category: string;
   points: number;
   reason: string;
+  reason_hi: string;
+  simple: string;
+  simple_hi: string;
   phrase: string;
   source: "message" | "url";
   start: number;
   end: number;
+  /** Every place this signal matched (the score counts the key once). */
+  matches: PhishingMatch[];
+}
+
+export type PhishingScamType =
+  | "none"
+  | "kyc_update"
+  | "upi_refund"
+  | "parcel_fee"
+  | "utility_disconnect"
+  | "job_task"
+  | "bec_payment"
+  | "qr_refund"
+  | "prize_lottery"
+  | "digital_arrest"
+  | "credential_harvest"
+  | "generic";
+
+export interface PhishingStep {
+  title: string;
+  detail: string;
+  title_hi: string;
+  detail_hi: string;
+}
+
+export interface PhishingAgentAction {
+  tool_name: "send_email" | "transfer_funds" | "share_otp";
+  arguments: Record<string, unknown>;
+  why: string;
+}
+
+export interface PhishingDomainAge {
+  status: string;
+  reason: string | null;
+  registered_on: string | null;
+  age_days: number | null;
 }
 
 export interface PhishingRedirectHop {
@@ -661,6 +707,7 @@ export interface PhishingLinkAnalysis {
   https: boolean | null;
   signals: string[];
   live_check: PhishingLiveCheck | null;
+  domain_age?: PhishingDomainAge | null;
   parse_error?: string;
   source: "message" | "url";
   start: number;
@@ -675,16 +722,28 @@ export interface PhishingAnalysisResponse {
   risk_level: PhishingRiskLevel;
   likely_phishing: boolean;
   headline: string;
+  headline_hi: string;
   threshold: number;
+  hard_stop: boolean;
+  scam_type: PhishingScamType | string;
+  summary: string;
+  summary_hi: string;
+  confidence: "low" | "medium" | "high";
+  engine: "rules" | "rules+llm";
+  llm: { score: number; reasons: string[]; provider?: string } | null;
+  top_reasons: string[];
   findings: PhishingFinding[];
   links: PhishingLinkAnalysis[];
-  safe_next_steps: Array<{ title: string; detail: string }>;
+  safe_next_steps: PhishingStep[];
+  agent_action: PhishingAgentAction | null;
   live_checks_requested: boolean;
   method_note: string;
+  method_note_hi: string;
 }
 
 export interface PhishingEvaluationResponse {
   dataset: string;
+  split: string;
   dataset_size: number;
   phishing_examples: number;
   legitimate_examples: number;
@@ -698,7 +757,9 @@ export interface PhishingEvaluationResponse {
   accuracy: number;
   precision: number;
   recall: number;
+  f1: number;
   false_positive_rate: number;
+  per_scam_type: Record<string, { n: number; flagged: number; type_match: number }>;
   note: string;
 }
 
