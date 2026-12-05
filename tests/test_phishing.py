@@ -595,3 +595,33 @@ def test_eval_file_is_valid_jsonl():
         for line in stream:
             if line.strip():
                 json.loads(line)
+
+
+def test_website_indicator_list_matches_engine():
+    """The public page lists the defined indicators; it must match the engine."""
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parent.parent
+    result = subprocess.run(
+        [sys.executable, str(root / "scripts" / "export_phishing_indicators.py"), "--check"],
+        capture_output=True, text=True, encoding="utf-8", env={**__import__("os").environ, "PYTHONIOENCODING": "utf-8"},
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_how_it_works_example_matches_engine():
+    """web/src/components/phishing/analyzer-how-it-works.tsx shows this exact result."""
+    result = run(
+        "Dear customer, your SBI KYC is pending. Update now at http://sbi-kyc-update.xyz/login "
+        "or your account will be blocked today. Share OTP to verify."
+    )
+    points = {f["key"]: f["points"] for f in result["findings"]}
+    assert points == {
+        "credential_request": 36, "lookalike_domain": 31, "display_domain_mismatch": 25,
+        "kyc_update": 24, "threat_or_consequence": 23, "deceptive_domain_words": 14,
+        "suspicious_tld": 18, "insecure_http": 12, "credential_path": 8,
+    }
+    assert sum(points.values()) == 191
+    assert (result["risk_score"], result["risk_level"], result["scam_type"]) == (100, "critical", "kyc_update")

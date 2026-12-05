@@ -53,6 +53,14 @@ changes, prize / lottery messages and "digital arrest" calls.
   AgentShield's policy engine as an *untrusted* request for the action it asks
   for (`transfer_funds`, `share_otp` or `send_email`). It shows that an AI
   email or payment assistant would be **blocked** or **held for approval**.
+- **The public page explains itself.** Besides the analyzer it has:
+  - **How it works:** an interactive four-step walkthrough (read, match,
+    score, explain) using real engine output;
+  - **Defined risk indicators:** all 48 indicators with their points and
+    hard-stop flags, in English and Hindi, generated from the engine
+    (`scripts/export_phishing_indicators.py`; a test fails if it drifts);
+  - **Accuracy:** the blind held-out results, read live from the gateway;
+  - **API & SMS alerts:** cURL, Python and Android examples.
 - **Public, no login.** `/` opens `/analyze`. A server proxy adds the per-IP
   rate limit and the 12,000-character cap.
 

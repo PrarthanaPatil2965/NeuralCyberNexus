@@ -6,22 +6,27 @@ import {
   ArrowUpRight,
   Asterisk,
   Bot,
+  CircleCheck,
   Check,
   Clock3,
   KeyRound,
-  Languages,
   Link2,
   LockKeyhole,
   Phone,
   ShieldAlert,
   ShieldCheck,
   ShieldHalf,
+  Smartphone,
   Sparkles,
   Timer,
 } from "lucide-react";
 import { Brand, ShieldMark } from "@/components/marketing/logo";
 import { Reveal } from "@/components/marketing/reveal";
 import { SiteNav, type NavAction, type NavLink } from "@/components/marketing/site-nav";
+import { AccuracySection } from "@/components/phishing/accuracy-section";
+import { AnalyzerDocsCode, AnalyzerDocsLinks } from "@/components/phishing/analyzer-docs";
+import { AnalyzerHowItWorks } from "@/components/phishing/analyzer-how-it-works";
+import { IndicatorsSection } from "@/components/phishing/indicators-section";
 import { PhishingChecker } from "@/components/phishing/phishing-checker";
 import { RECOVERY } from "@/components/phishing/ui-text";
 import "../marketing-core.css";
@@ -39,6 +44,11 @@ export const metadata: Metadata = {
     "Paste a suspicious SMS, WhatsApp message, email or link. Get a clear verdict, the top reasons and safe next steps, in English or Hindi. No login needed.",
 };
 
+// The accuracy section reads live benchmark numbers from the gateway (its
+// fetch is cached for 10 minutes); render per request so a deploy-time build
+// without the gateway never freezes an "unavailable" page.
+export const dynamic = "force-dynamic";
+
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
@@ -48,7 +58,8 @@ const NAV_LINKS: NavLink[] = [
   { label: "Home", href: "#home", id: "home" },
   { label: "Analyze", href: "#check", id: "check" },
   { label: "How It Works", href: "#how-it-works", id: "how-it-works" },
-  { label: "AI Agents", href: "#agents", id: "agents" },
+  { label: "Indicators", href: "#indicators", id: "indicators" },
+  { label: "Accuracy", href: "#accuracy", id: "accuracy" },
   { label: "Get Help", href: "#help", id: "help" },
 ];
 
@@ -305,113 +316,70 @@ export default function AnalyzePage() {
           </div>
         </section>
 
-        {/* ── How it decides ──────────────────────────────────── */}
-        <section id="how-it-works" className="manifesto-section">
-          <div className="wrap">
-            <Reveal className="manifesto-header">
+        {/* ── How it works (main's stepper, for the analyzer) ── */}
+        <AnalyzerHowItWorks />
+
+        {/* ── Defined risk indicators (generated from the engine) ─ */}
+        <IndicatorsSection />
+
+        {/* ── Accuracy (main's proof section, live numbers) ────── */}
+        <AccuracySection />
+
+        {/* ── API (main's documentation section) ───────────────── */}
+        <section id="api" className="docs-section">
+          <div className="wrap docs-grid">
+            <Reveal className="docs-copy">
               <p className="kicker">
-                <span className="kicker-mark" /> How it decides
+                <span className="kicker-mark" /> Use it anywhere
               </p>
-              <h2 className="display display-xl">
-                Scammers write to rush you.
+              <h2 className="display display-lg">
+                One request.
                 <br />
-                <span className="serif-accent">We read slowly.</span>
+                <span className="serif-accent">One explained verdict.</span>
               </h2>
+              <p className="lede">
+                The same analyzer behind this page answers a single HTTP call — from a
+                script, a support desk tool, or your phone, automatically, for every
+                SMS you receive.
+              </p>
+
+              <div className="docs-checklist">
+                <span>
+                  <CircleCheck className="h-4 w-4" /> No login or API key
+                </span>
+                <span>
+                  <CircleCheck className="h-4 w-4" /> Message or single link
+                </span>
+                <span>
+                  <CircleCheck className="h-4 w-4" /> English and Hindi in every reply
+                </span>
+                <span>
+                  <CircleCheck className="h-4 w-4" /> Nothing is stored
+                </span>
+              </div>
+
+              <AnalyzerDocsLinks />
             </Reveal>
 
-            <div className="manifesto-grid">
-              <Reveal className="manifesto-copy">
-                <p className="manifesto-big">
-                  A scam isn&apos;t one bad word. It&apos;s a pattern: a fake
-                  sender, a lookalike link, a deadline, and a request for money or
-                  an OTP.
-                </p>
-                <p>
-                  The analyzer looks for those patterns in English, Hindi, Hinglish
-                  and Kannada — UPI refunds, KYC updates, parcel fees, electricity
-                  cut-offs, task jobs, &ldquo;digital arrest&rdquo; and fake
-                  vendor invoices — and shows you the exact words that triggered
-                  each warning.
-                </p>
-                <p>
-                  It also understands safe messages. &ldquo;Do not share this OTP
-                  with anyone&rdquo; from your bank is a warning, not a request.
-                </p>
-                <a href="#check" className="text-link">
-                  Check a message <ArrowRight className="h-3.5 w-3.5" />
+            <Reveal className="docs-stage" delay={100}>
+              <AnalyzerDocsCode />
+              <div className="docs-aside-card">
+                <span className="docs-aside-icon">
+                  <Smartphone className="h-4 w-4" />
+                </span>
+                <span>
+                  <strong>Alerts for every incoming SMS.</strong>
+                  <small>MacroDroid on Android sends each SMS here and shows the risk level.</small>
+                </span>
+                <a
+                  href="https://github.com/PrarthanaPatil2965/NeuralCyberNexus/blob/hackathon/docs/SMS_ANDROID.md"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="docs-aside-link"
+                >
+                  Setup guide <ArrowUpRight className="h-3.5 w-3.5" />
                 </a>
-              </Reveal>
-
-              <Reveal className="compare-card" delay={130}>
-                <div className="compare-head">
-                  <span className="mono-label">THREE STEPS, ONE ANSWER</span>
-                  <span className="compare-badge">EXPLAINED</span>
-                </div>
-
-                <div className="compare-row is-strong">
-                  <span className="compare-index">01</span>
-                  <div>
-                    <span className="compare-type">READ</span>
-                    <strong>Every warning sign</strong>
-                    <p>
-                      OTP or PIN requests, payment demands, threats, lookalike
-                      domains, short links, sender mismatches.
-                    </p>
-                  </div>
-                  <span className="compare-state">
-                    <Languages className="h-3 w-3" /> EN · हिं
-                  </span>
-                </div>
-
-                <div className="compare-row is-strong">
-                  <span className="compare-index">02</span>
-                  <div>
-                    <span className="compare-type">EXPLAIN</span>
-                    <strong>The top three reasons</strong>
-                    <p>
-                      Highlighted in your message, with an &ldquo;explain
-                      simply&rdquo; mode for family members.
-                    </p>
-                  </div>
-                  <span className="compare-state">
-                    <Check className="h-3 w-3" /> TRANSPARENT
-                  </span>
-                </div>
-
-                <div className="compare-row is-strong">
-                  <span className="compare-index">03</span>
-                  <div>
-                    <span className="compare-type">ACT</span>
-                    <strong>What to do next</strong>
-                    <p>
-                      Safe next steps, a recovery checklist, and a printable
-                      report for your bank or the police.
-                    </p>
-                  </div>
-                  <span className="compare-state">
-                    <Check className="h-3 w-3" /> ACTIONABLE
-                  </span>
-                </div>
-
-                <div className="compare-footer">
-                  <ShieldCheck className="h-4 w-4" />
-                  <span>
-                    <strong>Low risk is not proof of safety.</strong> When in doubt,
-                    call the company on its official number.
-                  </span>
-                </div>
-              </Reveal>
-            </div>
-
-            <Reveal className="truth-strip" delay={100}>
-              <span className="truth-label">THE ONLY QUESTION THAT MATTERS</span>
-              <strong>Is it safe to tap?</strong>
-              <span className="truth-answer">
-                You get the answer <em>before</em> you click, pay or reply.
-              </span>
-              <span className="truth-arrow" aria-hidden="true">
-                <ArrowRight className="h-5 w-5" />
-              </span>
+              </div>
             </Reveal>
           </div>
         </section>
@@ -539,6 +507,9 @@ export default function AnalyzePage() {
                 <span className="footer-label">Analyzer</span>
                 <a href="#check">Analyze a message or link</a>
                 <a href="#how-it-works">How it works</a>
+                <a href="#indicators">Risk indicators</a>
+                <a href="#accuracy">Accuracy</a>
+                <a href="#api">API &amp; SMS alerts</a>
                 <a href="#help">Get help</a>
                 <Link href="/login?next=/workspace/phishing">Workspace</Link>
               </div>
