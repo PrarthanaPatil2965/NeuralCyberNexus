@@ -5,7 +5,10 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Brand } from "@/components/marketing/logo";
 
-const links = [
+export type NavLink = { label: string; href: string; id: string };
+export type NavAction = { label: string; href: string };
+
+const defaultLinks: NavLink[] = [
   { label: "Home", href: "#home", id: "home" },
   { label: "Platform", href: "#platform", id: "platform" },
   { label: "How It Works", href: "#how-it-works", id: "how-it-works" },
@@ -13,7 +16,20 @@ const links = [
   { label: "Documentation", href: "#documentation", id: "documentation" },
 ];
 
-export function SiteNav() {
+const defaultActions: NavAction[] = [
+  { label: "Open workspace", href: "/workspace" },
+  { label: "Request a demo", href: "#request-demo" },
+];
+
+/**
+ * Pill navigation for public pages. `links` are in-page section anchors
+ * (the active one follows the scroll); `actions` are the two buttons on the
+ * right (the second gets the arrow and is the primary one in the mobile menu).
+ */
+export function SiteNav({
+  links = defaultLinks,
+  actions = defaultActions,
+}: { links?: NavLink[]; actions?: NavAction[] } = {}) {
   const [active, setActive] = useState("home");
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -33,7 +49,7 @@ export function SiteNav() {
       }
 
       if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 80) {
-        current = "documentation";
+        current = links[links.length - 1].id;
       }
 
       setActive(current);
@@ -51,7 +67,7 @@ export function SiteNav() {
       window.removeEventListener("resize", onScroll);
       if (frame) window.cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [links]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -111,7 +127,7 @@ export function SiteNav() {
 
       <header className="site-nav">
         <div className="nav-desktop">
-          <Link href="#home" className="nav-brand" aria-label="AgentShield home">
+          <Link href={`#${links[0].id}`} className="nav-brand" aria-label="AgentShield home">
             <Brand compact />
             <span className="nav-brand-dot" aria-hidden="true" />
           </Link>
@@ -131,18 +147,18 @@ export function SiteNav() {
           </nav>
 
           <div className="nav-actions">
-            <Link href="/workspace" className="btn btn-sm btn-outline">
-              Open workspace
+            <Link href={actions[0].href} className="btn btn-sm btn-outline">
+              {actions[0].label}
             </Link>
-            <a href="#request-demo" className="btn btn-sm btn-outline">
-              Request a demo
+            <Link href={actions[1].href} className="btn btn-sm btn-outline">
+              {actions[1].label}
               <ArrowUpRight className="h-3.5 w-3.5" />
-            </a>
+            </Link>
           </div>
         </div>
 
         <div className="nav-mobile">
-          <Link href="#home" className="nav-brand" aria-label="AgentShield home">
+          <Link href={`#${links[0].id}`} className="nav-brand" aria-label="AgentShield home">
             <Brand compact />
           </Link>
           <button
@@ -183,21 +199,21 @@ export function SiteNav() {
           </nav>
           <div className="mobile-menu-footer">
             <Link
-              href="/workspace"
+              href={actions[0].href}
               className="btn btn-outline w-full justify-center"
               onClick={() => setMenuOpen(false)}
               tabIndex={menuOpen ? 0 : -1}
             >
-              Open workspace <ArrowUpRight className="h-4 w-4" />
+              {actions[0].label} <ArrowUpRight className="h-4 w-4" />
             </Link>
-            <a
-              href="#request-demo"
+            <Link
+              href={actions[1].href}
               className="btn btn-primary w-full justify-center"
               onClick={() => setMenuOpen(false)}
               tabIndex={menuOpen ? 0 : -1}
             >
-              Request a demo <ArrowUpRight className="h-4 w-4" />
-            </a>
+              {actions[1].label} <ArrowUpRight className="h-4 w-4" />
+            </Link>
           </div>
         </div>
       </header>
