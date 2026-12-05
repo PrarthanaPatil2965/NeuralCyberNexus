@@ -1,0 +1,737 @@
+.ws-phishing-page {
+  --phish-red: var(--ws-danger-ink);
+  --phish-red-soft: var(--ws-danger-soft);
+  --phish-amber: var(--ws-warning-ink);
+  --phish-amber-soft: var(--ws-warning-soft);
+  --phish-green: var(--ws-success-ink);
+  --phish-green-soft: var(--ws-success-soft);
+}
+
+.ws-phishing-grid,
+.ws-phishing-detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(290px, 0.8fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.ws-phishing-input-card,
+.ws-phishing-score-card {
+  min-width: 0;
+}
+
+.ws-phishing-tabs {
+  display: flex;
+  width: fit-content;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 18px;
+  border: 1px solid var(--ws-line);
+  border-radius: 999px;
+  background: var(--ws-paper);
+}
+
+.ws-phishing-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ws-muted);
+  font-size: var(--as-fs-meta);
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.ws-phishing-tab svg {
+  width: 15px;
+  height: 15px;
+}
+
+.ws-phishing-tab.is-active {
+  background: var(--ws-navy);
+  color: var(--ws-white);
+}
+
+.ws-phishing-form {
+  display: grid;
+  gap: 9px;
+}
+
+.ws-phishing-label {
+  color: var(--ws-ink);
+  font-size: var(--as-fs-meta);
+  font-weight: 700;
+}
+
+.ws-phishing-form textarea {
+  display: block;
+  width: 100%;
+  min-height: 114px;
+  resize: vertical;
+  padding: 13px 14px;
+  border: 1px solid var(--ws-line-strong);
+  border-radius: var(--ws-radius-sm);
+  background: var(--ws-white);
+  color: var(--ws-ink);
+  font-family: var(--font-sans);
+  font-size: var(--as-fs-body-lg);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.ws-phishing-form textarea:focus {
+  border-color: var(--ws-purple);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ws-purple) 13%, transparent);
+  outline: none;
+}
+
+.ws-phishing-form textarea::placeholder {
+  color: var(--ws-faint);
+}
+
+.ws-phishing-input-note,
+.ws-phishing-score-note {
+  margin: 0;
+  color: var(--ws-muted);
+  font-size: var(--as-fs-meta);
+  line-height: 1.55;
+}
+
+.ws-phishing-live-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--ws-line);
+  border-radius: var(--ws-radius-sm);
+  background: var(--ws-cream);
+  cursor: pointer;
+}
+
+.ws-phishing-live-toggle input {
+  width: 16px;
+  height: 16px;
+  margin: 2px 0 0;
+  accent-color: var(--ws-purple-deep);
+  flex: 0 0 auto;
+}
+
+.ws-phishing-live-toggle span {
+  display: grid;
+  gap: 3px;
+}
+
+.ws-phishing-live-toggle strong {
+  color: var(--ws-ink);
+  font-size: var(--as-fs-meta);
+}
+
+.ws-phishing-live-toggle small {
+  color: var(--ws-muted);
+  font-size: var(--as-fs-meta);
+  line-height: 1.45;
+}
+
+.ws-phishing-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 3px;
+}
+
+.ws-phishing-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 17px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ws-purple-deep);
+  color: var(--ws-white);
+  font-size: var(--as-fs-meta);
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 140ms ease, background 140ms ease, opacity 140ms ease;
+}
+
+.ws-phishing-submit:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: var(--ws-navy);
+}
+
+.ws-phishing-submit:disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
+}
+
+.ws-phishing-submit svg {
+  width: 16px;
+  height: 16px;
+}
+
+.ws-phishing-count {
+  color: var(--ws-faint);
+  font-family: var(--font-mono);
+  font-size: var(--as-fs-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.ws-phishing-error {
+  margin: 13px 0 0;
+  padding: 10px 12px;
+  border: 1px solid var(--ws-danger-border);
+  border-radius: var(--ws-radius-sm);
+  background: var(--ws-danger-soft);
+  color: var(--ws-danger-ink);
+  font-size: var(--as-fs-meta);
+}
+
+.ws-phishing-samples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-top: 18px;
+}
+
+.ws-phishing-samples > span {
+  margin-right: 3px;
+  color: var(--ws-muted);
+  font-size: var(--as-fs-meta);
+  font-weight: 650;
+}
+
+.ws-phishing-samples button {
+  min-height: 29px;
+  padding: 0 10px;
+  border: 1px solid var(--ws-line);
+  border-radius: 999px;
+  background: var(--ws-white);
+  color: var(--ws-navy);
+  font-size: var(--as-fs-label);
+  font-weight: 620;
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.ws-phishing-samples button:hover {
+  border-color: var(--ws-purple);
+  background: var(--ws-purple-soft);
+}
+
+.ws-phishing-bands {
+  display: grid;
+  gap: 10px;
+}
+
+.ws-phishing-bands > div {
+  display: grid;
+  grid-template-columns: 10px 1fr auto;
+  align-items: center;
+  gap: 9px;
+  color: var(--ws-ink);
+  font-size: var(--as-fs-meta);
+}
+
+.ws-phishing-bands > div > span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.ws-phishing-bands .is-low { background: var(--phish-green); }
+.ws-phishing-bands .is-medium { background: var(--phish-amber); }
+.ws-phishing-bands .is-high { background: var(--ws-warning); }
+.ws-phishing-bands .is-critical { background: var(--phish-red); }
+
+.ws-phishing-bands strong {
+  color: var(--ws-muted);
+  font-family: var(--font-mono);
+  font-size: var(--as-fs-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.ws-phishing-score-note {
+  margin-top: 15px;
+  padding-top: 13px;
+  border-top: 1px solid var(--ws-line);
+}
+
+.ws-phishing-mini-eval {
+  margin-top: 16px;
+  padding: 13px;
+  border: 1px solid var(--ws-line);
+  border-radius: var(--ws-radius-sm);
+  background: var(--ws-cream);
+}
+
+.ws-phishing-mini-eval-head,
+.ws-phishing-mini-eval-value {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ws-phishing-mini-eval-head {
+  color: var(--ws-muted);
+  font-size: var(--as-fs-meta);
+  font-weight: 650;
+}
+
+.ws-phishing-mini-eval-head span:last-child {
+  font-family: var(--font-mono);
+}
+
+.ws-phishing-mini-eval-value {
+  justify-content: flex-start;
+  margin-top: 11px;
+}
+
+.ws-phishing-mini-eval-value strong {
+  color: var(--ws-navy);
+  font-size: var(--as-fs-h-lg);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+}
+
+.ws-phishing-mini-eval-value span {
+  color: var(--ws-muted);
+  font-size: var(--as-fs-meta);
+}
+
+.ws-phishing-mini-eval p,
+.ws-phishing-mini-eval small {
+  display: block;
+  margin: 7px 0 0;
+  color: var(--ws-muted);
+  font-size: var(--as-fs-meta);
+  line-height: 1.5;
+}
+
+.ws-phishing-mini-eval small {
+  color: var(--ws-faint);
+}
+
+.ws-phishing-progress {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 14px;
+  border: 1px solid var(--ws-line);
+  border-radius: var(--ws-radius-sm);
+  background: var(--ws-white);
+  color: var(--ws-muted);
+  font-size: var(--as-fs-meta);
+}
+
+.ws-phishing-progress svg,
+.ws-spin {
+  width: 16px;
+  height: 16px;
+  animation: ws-phishing-spin 900ms linear infinite;
+}
+
+@keyframes ws-phishing-spin {
+  to { transform: rotate(360deg); }
+}
+
+.ws-phishing-results {
+  display: grid;
+  gap: 16px;
+}
+
+.ws-phishing-verdict {
+  overflow: hidden;
+  border-color: var(--ws-line-strong);
+}
+
+.ws-phishing-verdict.is-low { border-color: var(--ws-success-border); }
+.ws-phishing-verdict.is-medium { border-color: var(--ws-warning-border); }
+.ws-phishing-verdict.is-high,
+.ws-phishing-verdict.is-critical { border-color: var(--ws-danger-border); }
+
+.ws-phishing-verdict-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.ws-phishing-verdict-top h2 {
+  margin: 4px 0 5px;
+  color: var(--ws-navy);
+  font-size: clamp(var(--as-fs-h-md), 2.4vw, var(--as-fs-h-lg));
+  font-weight: 740;
+  letter-spacing: -0.045em;
+}
+
+.ws-phishing-verdict-sub {
+  max-width: 720px;
+  margin: 0;
+  color: var(--ws-muted);
+  font-size: var(--as-fs-meta);
+  line-height: 1.55;
+}
+
+.ws-phishing-score-number {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  flex: 0 0 auto;
+  color: var(--ws-navy);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.ws-phishing-score-number strong {
+  font-size: var(--as-fs-h-xl);
+  line-height: 1;
+  letter-spacing: -0.07em;
+}
+
+.ws-phishing-score-number span {
+  color: var(--ws-muted);
+  font-size: var(--as-fs-meta);
+}
+
+.ws-phishing-meter {
+  height: 8px;
+  margin-top: 17px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--ws-paper);
+}
+
+.ws-phishing-meter > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ws-success);
+  transition: width 300ms ease;
+}
+
+.ws-phishing-verdict.is-medium .ws-phishing-meter > span { background: var(--phish-amber); }
+.ws-phishing-verdict.is-high .ws-phishing-meter > span { background: var(--ws-warning); }
+.ws-phishing-verdict.is-critical .ws-phishing-meter > span { background: var(--phish-red); }
+
+.ws-phishing-verdict-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  margin-top: 12px;
+  color: var(--ws-muted);
+  font-size: var(--as-fs-meta);
+}
+
+.ws-phishing-risk-pill {
+  padding: 4px 9px;
+  border: 1px solid var(--ws-success-border);
+  border-radius: 999px;
+  background: var(--phish-green-soft);
+  color: var(--phish-green);
+  font-size: var(--as-fs-label);
+  font-weight: 750;
+  text-transform: uppercase;
+}
+
+.ws-phishing-risk-pill.is-medium { border-color: var(--ws-warning-border); background: var(--phish-amber-soft); color: var(--phish-amber); }
+.ws-phishing-risk-pill.is-high,
+.ws-phishing-risk-pill.is-critical { border-color: var(--ws-danger-border); background: var(--phish-red-soft); color: var(--phish-red); }
+
+.ws-phishing-detail-grid {
+  grid-template-columns: minmax(0, 1.1fr) minmax(310px, 0.9fr);
+}
+
+.ws-phishing-preview {
+  padding: 14px;
+  border: 1px solid var(--ws-line);
+  border-radius: var(--ws-radius-sm);
+  background: var(--ws-cream);
+  color: var(--ws-ink);
+  font-size: var(--as-fs-body);
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ws-phishing-highlight {
+  padding: 1px 2px;
+  border-radius: 3px;
+  background: var(--ws-warning-soft);
+  color: var(--ws-warning-ink);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.ws-phishing-findings,
+.ws-phishing-links {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ws-phishing-findings > li,
+.ws-phishing-links > li {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--ws-line);
+  border-radius: var(--ws-radius-sm);
+  background: var(--ws-white);
+}
+
+.ws-phishing-finding-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ws-phishing-finding-head strong {
+  color: var(--ws-navy);
+  font-size: var(--as-fs-meta);
+  text-transform: capitalize;
+}
+
+.ws-phishing-finding-head span {
+  color: var(--phish-red);
+  font-family: var(--font-mono);
+  font-size: var(--as-fs-meta);
+  font-weight: 750;
+}
+
+.ws-phishing-findings blockquote {
+  margin: 8px 0 5px;
+  padding-left: 10px;
+  border-left: 2px solid var(--ws-warning);
+  color: var(--ws-ink);
+  font-size: var(--as-fs-meta);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.ws-phishing-findings p,
+.ws-phishing-link-caveat,
+.ws-phishing-live-status,
+.ws-phishing-chain small {
+  margin: 0;
+  color: var(--ws-muted);
+  font-size: var(--as-fs-meta);
+  line-height: 1.5;
+}
+
+.ws-phishing-findings p {
+  margin-top: 6px;
+}
+
+.ws-phishing-empty-signal {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 0;
+  color: var(--ws-success-ink);
+  font-size: var(--as-fs-meta);
+}
+
+.ws-phishing-empty-signal svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+}
+
+.ws-phishing-links > li > code {
+  display: block;
+  padding: 7px 8px;
+  border-radius: 7px;
+  background: var(--ws-cream);
+  color: var(--ws-navy);
+  font-size: var(--as-fs-label);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.ws-phishing-links dl {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 0;
+}
+
+.ws-phishing-links dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: var(--as-fs-meta);
+}
+
+.ws-phishing-links dt { color: var(--ws-faint); }
+.ws-phishing-links dd {
+  margin: 0;
+  color: var(--ws-ink);
+  font-weight: 650;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.ws-phishing-link-warning {
+  margin: 9px 0 0;
+  color: var(--phish-red);
+  font-size: var(--as-fs-meta);
+  line-height: 1.5;
+}
+
+.ws-phishing-live-status {
+  margin-top: 9px;
+}
+
+.ws-phishing-live-status.is-warning {
+  color: var(--phish-amber);
+}
+
+.ws-phishing-chain {
+  margin-top: 11px;
+  padding: 10px;
+  border: 1px solid var(--ws-line);
+  border-radius: 9px;
+  background: var(--ws-paper);
+}
+
+.ws-phishing-chain > p {
+  margin: 0 0 7px;
+  color: var(--ws-muted);
+  font-size: var(--as-fs-label);
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.ws-phishing-chain ol {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ws-phishing-chain li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ws-phishing-chain li > span {
+  min-width: 30px;
+  padding: 3px 4px;
+  border-radius: 5px;
+  background: var(--ws-white);
+  color: var(--ws-muted);
+  font-family: var(--font-mono);
+  font-size: var(--as-fs-label);
+  text-align: center;
+}
+
+.ws-phishing-chain code {
+  color: var(--ws-navy);
+  font-size: var(--as-fs-label);
+  overflow-wrap: anywhere;
+}
+
+.ws-phishing-chain small {
+  display: block;
+  margin-top: 8px;
+}
+
+.ws-phishing-link-caveat {
+  margin-top: 12px;
+  padding-top: 11px;
+  border-top: 1px solid var(--ws-line);
+}
+
+.ws-phishing-next-steps ol {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ws-phishing-next-steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.ws-phishing-next-steps li > span {
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--ws-lime-soft);
+  color: var(--ws-navy);
+  font-family: var(--font-mono);
+  font-size: var(--as-fs-label);
+  font-weight: 700;
+}
+
+.ws-phishing-next-steps li strong {
+  color: var(--ws-navy);
+  font-size: var(--as-fs-meta);
+}
+
+.ws-phishing-next-steps li p {
+  margin: 4px 0 0;
+  color: var(--ws-muted);
+  font-size: var(--as-fs-meta);
+  line-height: 1.5;
+}
+
+.ws-phishing-method-note {
+  margin: 16px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--ws-line);
+  color: var(--ws-faint);
+  font-size: var(--as-fs-meta);
+  line-height: 1.5;
+}
+
+@media (max-width: 980px) {
+  .ws-phishing-grid,
+  .ws-phishing-detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 620px) {
+  .ws-phishing-next-steps ol {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ws-phishing-verdict-top {
+    align-items: flex-start;
+  }
+
+  .ws-phishing-score-number strong {
+    font-size: var(--as-fs-h-xl);
+  }
+
+  .ws-phishing-actions {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

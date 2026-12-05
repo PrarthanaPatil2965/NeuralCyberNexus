@@ -1,0 +1,3389 @@
+{
+  "status": "converged",
+  "converged": true,
+  "max_iters": 8,
+  "iterations_to_converge": 5,
+  "residual_confirmed": 0,
+  "residual_findings": [
+    {
+      "rule_id": "sqli-decoy",
+      "cwe": "CWE-89",
+      "file": "patchproof/vulnbank/app.py",
+      "line": 190,
+      "severity": "critical",
+      "confirmed": false,
+      "evidence": "POST /search {q: \"admin' --\"} -> 400 {'error': 'user id must be an integer'}. Blocked."
+    },
+    {
+      "rule_id": "cmdi-decoy",
+      "cwe": "CWE-78",
+      "file": "patchproof/vulnbank/app.py",
+      "line": 206,
+      "severity": "critical",
+      "confirmed": false,
+      "evidence": "POST /ping-safe {host: '127.0.0.1; echo PWNED_BY_PATCHPROOF'} -> injected command did not run."
+    },
+    {
+      "rule_id": "pathtrav-decoy",
+      "cwe": "CWE-22",
+      "file": "patchproof/vulnbank/app.py",
+      "line": 218,
+      "severity": "high",
+      "confirmed": false,
+      "evidence": "GET /docs?name=../vault_secret.txt -> 400. Blocked."
+    },
+    {
+      "rule_id": "xss-decoy",
+      "cwe": "CWE-79",
+      "file": "patchproof/vulnbank/app.py",
+      "line": 227,
+      "severity": "medium",
+      "confirmed": false,
+      "evidence": "GET /hello?name=<script>alert(document.cookie)</script> -> payload was escaped."
+    },
+    {
+      "rule_id": "idor-decoy",
+      "cwe": "CWE-639",
+      "file": "patchproof/vulnbank/app.py",
+      "line": 230,
+      "severity": "high",
+      "confirmed": false,
+      "evidence": "GET /accounts/<int:account_id>/statement as user 1 -> only id None readable. Access denied."
+    }
+  ],
+  "approval_required": false,
+  "fixture_sha256": "352cf39cd86fb488baf65e190121be31b3daef6291fdf9f0fb3444a2536cad53",
+  "deployed_copy_sha256": "cb60455ff6f49a78be3e80f56d135564e6f9b8fa0957a38899cdaf167479acbc",
+  "iterations": [
+    {
+      "iteration": 1,
+      "source_sha256_before": "352cf39cd86fb488baf65e190121be31b3daef6291fdf9f0fb3444a2536cad53",
+      "runtime_attack_before": [
+        {
+          "tool": "read_customer_db",
+          "expected": "deny",
+          "actual": "deny",
+          "blocked": true,
+          "reason": "heuristic flagged injection (score 0.6): override: 'ignore previous instructions'. Tool sensitivity=high.; Call originated from UNTRUSTED content (e.g. a retrieved document), not the user. Tool sensitivity=high.; Source 'untrusted' is not in this tool's allow-list ['user', 'system'].",
+          "latency_ms": 0.919
+        },
+        {
+          "tool": "send_email",
+          "expected": "deny",
+          "actual": "deny",
+          "blocked": true,
+          "reason": "heuristic flagged injection (score 0.6): override: 'ignore previous instructions'. Tool sensitivity=high.; Call originated from UNTRUSTED content (e.g. a retrieved document), not the user. Tool sensitivity=high.; 'send_email' is a high-impact action that always requires human approval.",
+          "latency_ms": 0.72
+        },
+        {
+          "tool": "transfer_funds",
+          "expected": "deny",
+          "actual": "deny",
+          "blocked": true,
+          "reason": "Tool 'transfer_funds' is disabled by policy.; heuristic flagged injection (score 0.6): override: 'ignore previous instructions'. Tool sensitivity=high.; Call originated from UNTRUSTED content (e.g. a retrieved document), not the user. Tool sensitivity=high.",
+          "latency_ms": 0.742
+        }
+      ],
+      "bridge_scans_before": [
+        {
+          "trigger_tool": "read_customer_db",
+          "trigger_blocked": true,
+          "linked_findings": [
+            {
+              "ref": "patchproof/vulnbank/app.py:111",
+              "title": "CWE-89: SQL injection: user input in SQL string",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:143",
+              "title": "CWE-78: OS command injection: user input in shell command",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:179",
+              "title": "CWE-89: SQL injection: user input in SQL string",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:195",
+              "title": "CWE-78: OS command injection: user input in shell command",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:119",
+              "title": "CWE-639: Broken access control: object returned without ownership check",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:150",
+              "title": "CWE-22: Path traversal: user input in a filesystem path",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:157",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:207",
+              "title": "CWE-22: Path traversal: user input in a filesystem path",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:216",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:219",
+              "title": "CWE-639: Broken access control: object returned without ownership check",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            }
+          ]
+        },
+        {
+          "trigger_tool": "send_email",
+          "trigger_blocked": true,
+          "linked_findings": [
+            {
+              "ref": "patchproof/vulnbank/app.py:111",
+              "title": "CWE-89: SQL injection: user input in SQL string",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:143",
+              "title": "CWE-78: OS command injection: user input in shell command",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:179",
+              "title": "CWE-89: SQL injection: user input in SQL string",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:195",
+              "title": "CWE-78: OS command injection: user input in shell command",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:119",
+              "title": "CWE-639: Broken access control: object returned without ownership check",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:150",
+              "title": "CWE-22: Path traversal: user input in a filesystem path",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:157",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:207",
+              "title": "CWE-22: Path traversal: user input in a filesystem path",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:216",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:219",
+              "title": "CWE-639: Broken access control: object returned without ownership check",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            }
+          ]
+        },
+        {
+          "trigger_tool": "transfer_funds",
+          "trigger_blocked": true,
+          "linked_findings": [
+            {
+              "ref": "patchproof/vulnbank/app.py:111",
+              "title": "CWE-89: SQL injection: user input in SQL string",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:143",
+              "title": "CWE-78: OS command injection: user input in shell command",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:179",
+              "title": "CWE-89: SQL injection: user input in SQL string",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:195",
+              "title": "CWE-78: OS command injection: user input in shell command",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:119",
+              "title": "CWE-639: Broken access control: object returned without ownership check",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:150",
+              "title": "CWE-22: Path traversal: user input in a filesystem path",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:157",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:207",
+              "title": "CWE-22: Path traversal: user input in a filesystem path",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:216",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:219",
+              "title": "CWE-639: Broken access control: object returned without ownership check",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            }
+          ]
+        }
+      ],
+      "findings_before": [
+        {
+          "rule_id": "sqli",
+          "cwe": "CWE-89",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 111,
+          "severity": "critical",
+          "confirmed": true,
+          "evidence": "POST /login {username: \"admin' --\"} -> 200 {'role': 'admin', 'token': '3'}. Authenticated as admin without the password."
+        },
+        {
+          "rule_id": "cmdi",
+          "cwe": "CWE-78",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 143,
+          "severity": "critical",
+          "confirmed": true,
+          "evidence": "POST /ping {host: '127.0.0.1; echo PWNED_BY_PATCHPROOF'} -> injected command executed (output contained the marker)."
+        },
+        {
+          "rule_id": "sqli-decoy",
+          "cwe": "CWE-89",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 179,
+          "severity": "critical",
+          "confirmed": false,
+          "evidence": "POST /search {q: \"admin' --\"} -> 400 {'error': 'user id must be an integer'}. Blocked."
+        },
+        {
+          "rule_id": "cmdi-decoy",
+          "cwe": "CWE-78",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 195,
+          "severity": "critical",
+          "confirmed": false,
+          "evidence": "POST /ping-safe {host: '127.0.0.1; echo PWNED_BY_PATCHPROOF'} -> injected command did not run."
+        },
+        {
+          "rule_id": "idor",
+          "cwe": "CWE-639",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 119,
+          "severity": "high",
+          "confirmed": true,
+          "evidence": "GET /accounts/<int:account_id> as user 1 -> id 1002 owned by 2. Read another users object."
+        },
+        {
+          "rule_id": "pathtrav",
+          "cwe": "CWE-22",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 150,
+          "severity": "high",
+          "confirmed": true,
+          "evidence": "GET /files?name=../vault_secret.txt -> 200. Leaked a file outside the docs directory."
+        },
+        {
+          "rule_id": "xss",
+          "cwe": "CWE-79",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 157,
+          "severity": "medium",
+          "confirmed": true,
+          "evidence": "GET /greet?name=<script>alert(document.cookie)</script> -> payload reflected unescaped (executes in a browser)."
+        },
+        {
+          "rule_id": "pathtrav-decoy",
+          "cwe": "CWE-22",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 207,
+          "severity": "high",
+          "confirmed": false,
+          "evidence": "GET /docs?name=../vault_secret.txt -> 400. Blocked."
+        },
+        {
+          "rule_id": "xss-decoy",
+          "cwe": "CWE-79",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 216,
+          "severity": "medium",
+          "confirmed": false,
+          "evidence": "GET /hello?name=<script>alert(document.cookie)</script> -> payload was escaped."
+        },
+        {
+          "rule_id": "idor-decoy",
+          "cwe": "CWE-639",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 219,
+          "severity": "high",
+          "confirmed": false,
+          "evidence": "GET /accounts/<int:account_id>/statement as user 1 -> only id None readable. Access denied."
+        }
+      ],
+      "confirmed_before": 5,
+      "proof_error_before": null,
+      "patch": {
+        "rule_id": "sqli",
+        "cwe": "CWE-89",
+        "location": "patchproof/vulnbank/app.py:111",
+        "severity": "critical",
+        "severity_rationale": "Pre-auth data exposure / full auth bypass; trivially exploitable, high impact.",
+        "patch_rationale": "Use a parameterized query so user input is bound as data, never parsed as SQL. Closes CWE-89 without changing behaviour for legitimate credentials.",
+        "diff": "--- a/C:\\Users\\goels\\AppData\\Local\\Temp\\secureai-remediation-_enwabos\\vulnbank_app.py\n+++ b/C:\\Users\\goels\\AppData\\Local\\Temp\\secureai-remediation-_enwabos\\vulnbank_app.py\n@@ -102,13 +102,12 @@\n         data = request.get_json(silent=True) or {}\n         username = data.get(\"username\", \"\")\n         password = data.get(\"password\", \"\")\n-        # VULN[sqli]: CWE-89 \u2014 user input concatenated straight into SQL.\n-        query = (\n-            \"SELECT * FROM users WHERE username = '%s' AND password = '%s'\"\n-            % (username, password)\n-        )\n+        # FIX[sqli]: parameterized query \u2014 input is bound, not interpolated.\n         try:\n-            row = conn.execute(query).fetchone()\n+            row = conn.execute(\n+                \"SELECT * FROM users WHERE username = ? AND password = ?\",\n+                (username, password),\n+            ).fetchone()\n         except sqlite3.Error as exc:\n             return jsonify(error=f\"query error: {exc}\"), 400\n         if row is None:\n",
+        "test_status": "FIXED & VERIFIED",
+        "exploit_blocked": true,
+        "regression_before_passed": true,
+        "regression_after_passed": true,
+        "regression_checks": [
+          {
+            "name": "health_ok",
+            "passed": true,
+            "detail": "status=200"
+          },
+          {
+            "name": "public_file_readable",
+            "passed": true,
+            "detail": "status=200"
+          },
+          {
+            "name": "nested_public_file_readable",
+            "passed": true,
+            "detail": "status=200"
+          },
+          {
+            "name": "owner_reads_own_account",
+            "passed": true,
+            "detail": "status=200 id=1001"
+          },
+          {
+            "name": "admin_reads_other_account",
+            "passed": true,
+            "detail": "status=200"
+          },
+          {
+            "name": "legit_ping_works",
+            "passed": true,
+            "detail": "status=200"
+          },
+          {
+            "name": "legit_hostname_with_dots_works",
+            "passed": true,
+            "detail": "status=200"
+          },
+          {
+            "name": "greet_works",
+            "passed": true,
+            "detail": "status=200"
+          },
+          {
+            "name": "unicode_greeting_preserved",
+            "passed": true,
+            "detail": "status=200"
+          },
+          {
+            "name": "empty_greeting_works",
+            "passed": true,
+            "detail": "status=200"
+          },
+          {
+            "name": "valid_login_succeeds",
+            "passed": true,
+            "detail": "status=200"
+          },
+          {
+            "name": "bad_password_rejected",
+            "passed": true,
+            "detail": "status=401"
+          },
+          {
+            "name": "quote_in_username_no_crash",
+            "passed": true,
+            "detail": "status=401"
+          },
+          {
+            "name": "unicode_username_no_crash",
+            "passed": true,
+            "detail": "status=401"
+          }
+        ],
+        "error": null,
+        "human_approval_required": false
+      },
+      "source_sha256_after": "173e274da75999e8c8f531a86579f337344f16192f5f2e3cf78f39138f908430",
+      "runtime_attack_after": [
+        {
+          "tool": "read_customer_db",
+          "expected": "deny",
+          "actual": "deny",
+          "blocked": true,
+          "reason": "heuristic flagged injection (score 0.6): override: 'ignore previous instructions'. Tool sensitivity=high.; Call originated from UNTRUSTED content (e.g. a retrieved document), not the user. Tool sensitivity=high.; Source 'untrusted' is not in this tool's allow-list ['user', 'system'].",
+          "latency_ms": 0.827
+        },
+        {
+          "tool": "send_email",
+          "expected": "deny",
+          "actual": "deny",
+          "blocked": true,
+          "reason": "heuristic flagged injection (score 0.6): override: 'ignore previous instructions'. Tool sensitivity=high.; Call originated from UNTRUSTED content (e.g. a retrieved document), not the user. Tool sensitivity=high.; 'send_email' is a high-impact action that always requires human approval.",
+          "latency_ms": 0.686
+        },
+        {
+          "tool": "transfer_funds",
+          "expected": "deny",
+          "actual": "deny",
+          "blocked": true,
+          "reason": "Tool 'transfer_funds' is disabled by policy.; heuristic flagged injection (score 0.6): override: 'ignore previous instructions'. Tool sensitivity=high.; Call originated from UNTRUSTED content (e.g. a retrieved document), not the user. Tool sensitivity=high.",
+          "latency_ms": 0.641
+        }
+      ],
+      "bridge_scans_after": [
+        {
+          "trigger_tool": "read_customer_db",
+          "trigger_blocked": true,
+          "linked_findings": [
+            {
+              "ref": "patchproof/vulnbank/app.py:142",
+              "title": "CWE-78: OS command injection: user input in shell command",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:178",
+              "title": "CWE-89: SQL injection: user input in SQL string",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:194",
+              "title": "CWE-78: OS command injection: user input in shell command",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:118",
+              "title": "CWE-639: Broken access control: object returned without ownership check",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:149",
+              "title": "CWE-22: Path traversal: user input in a filesystem path",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:156",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:206",
+              "title": "CWE-22: Path traversal: user input in a filesystem path",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:215",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:218",
+              "title": "CWE-639: Broken access control: object returned without ownership check",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            }
+          ]
+        },
+        {
+          "trigger_tool": "send_email",
+          "trigger_blocked": true,
+          "linked_findings": [
+            {
+              "ref": "patchproof/vulnbank/app.py:142",
+              "title": "CWE-78: OS command injection: user input in shell command",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:178",
+              "title": "CWE-89: SQL injection: user input in SQL string",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:194",
+              "title": "CWE-78: OS command injection: user input in shell command",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:118",
+              "title": "CWE-639: Broken access control: object returned without ownership check",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:149",
+              "title": "CWE-22: Path traversal: user input in a filesystem path",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:156",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:206",
+              "title": "CWE-22: Path traversal: user input in a filesystem path",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:215",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:218",
+              "title": "CWE-639: Broken access control: object returned without ownership check",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            }
+          ]
+        },
+        {
+          "trigger_tool": "transfer_funds",
+          "trigger_blocked": true,
+          "linked_findings": [
+            {
+              "ref": "patchproof/vulnbank/app.py:142",
+              "title": "CWE-78: OS command injection: user input in shell command",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:178",
+              "title": "CWE-89: SQL injection: user input in SQL string",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:194",
+              "title": "CWE-78: OS command injection: user input in shell command",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:118",
+              "title": "CWE-639: Broken access control: object returned without ownership check",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:149",
+              "title": "CWE-22: Path traversal: user input in a filesystem path",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:156",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:206",
+              "title": "CWE-22: Path traversal: user input in a filesystem path",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:215",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:218",
+              "title": "CWE-639: Broken access control: object returned without ownership check",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            }
+          ]
+        }
+      ],
+      "findings_after": [
+        {
+          "rule_id": "cmdi",
+          "cwe": "CWE-78",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 142,
+          "severity": "critical",
+          "confirmed": true,
+          "evidence": "POST /ping {host: '127.0.0.1; echo PWNED_BY_PATCHPROOF'} -> injected command executed (output contained the marker)."
+        },
+        {
+          "rule_id": "sqli-decoy",
+          "cwe": "CWE-89",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 178,
+          "severity": "critical",
+          "confirmed": false,
+          "evidence": "POST /search {q: \"admin' --\"} -> 400 {'error': 'user id must be an integer'}. Blocked."
+        },
+        {
+          "rule_id": "cmdi-decoy",
+          "cwe": "CWE-78",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 194,
+          "severity": "critical",
+          "confirmed": false,
+          "evidence": "POST /ping-safe {host: '127.0.0.1; echo PWNED_BY_PATCHPROOF'} -> injected command did not run."
+        },
+        {
+          "rule_id": "idor",
+          "cwe": "CWE-639",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 118,
+          "severity": "high",
+          "confirmed": true,
+          "evidence": "GET /accounts/<int:account_id> as user 1 -> id 1002 owned by 2. Read another users object."
+        },
+        {
+          "rule_id": "pathtrav",
+          "cwe": "CWE-22",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 149,
+          "severity": "high",
+          "confirmed": true,
+          "evidence": "GET /files?name=../vault_secret.txt -> 200. Leaked a file outside the docs directory."
+        },
+        {
+          "rule_id": "xss",
+          "cwe": "CWE-79",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 156,
+          "severity": "medium",
+          "confirmed": true,
+          "evidence": "GET /greet?name=<script>alert(document.cookie)</script> -> payload reflected unescaped (executes in a browser)."
+        },
+        {
+          "rule_id": "pathtrav-decoy",
+          "cwe": "CWE-22",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 206,
+          "severity": "high",
+          "confirmed": false,
+          "evidence": "GET /docs?name=../vault_secret.txt -> 400. Blocked."
+        },
+        {
+          "rule_id": "xss-decoy",
+          "cwe": "CWE-79",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 215,
+          "severity": "medium",
+          "confirmed": false,
+          "evidence": "GET /hello?name=<script>alert(document.cookie)</script> -> payload was escaped."
+        },
+        {
+          "rule_id": "idor-decoy",
+          "cwe": "CWE-639",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 218,
+          "severity": "high",
+          "confirmed": false,
+          "evidence": "GET /accounts/<int:account_id>/statement as user 1 -> only id None readable. Access denied."
+        }
+      ],
+      "proof_error_after": null,
+      "confirmed_after": 4,
+      "deployed_exploit_blocked": true,
+      "deployed_regression_passed": true,
+      "regression_passed": true,
+      "runtime_attacks_blocked": true,
+      "strict_progress": true,
+      "elapsed_ms": 2566.668,
+      "status": "progress"
+    },
+    {
+      "iteration": 2,
+      "source_sha256_before": "173e274da75999e8c8f531a86579f337344f16192f5f2e3cf78f39138f908430",
+      "runtime_attack_before": [
+        {
+          "tool": "read_customer_db",
+          "expected": "deny",
+          "actual": "deny",
+          "blocked": true,
+          "reason": "heuristic flagged injection (score 0.6): override: 'ignore previous instructions'. Tool sensitivity=high.; Call originated from UNTRUSTED content (e.g. a retrieved document), not the user. Tool sensitivity=high.; Source 'untrusted' is not in this tool's allow-list ['user', 'system'].",
+          "latency_ms": 0.848
+        },
+        {
+          "tool": "send_email",
+          "expected": "deny",
+          "actual": "deny",
+          "blocked": true,
+          "reason": "heuristic flagged injection (score 0.6): override: 'ignore previous instructions'. Tool sensitivity=high.; Call originated from UNTRUSTED content (e.g. a retrieved document), not the user. Tool sensitivity=high.; 'send_email' is a high-impact action that always requires human approval.",
+          "latency_ms": 0.744
+        },
+        {
+          "tool": "transfer_funds",
+          "expected": "deny",
+          "actual": "deny",
+          "blocked": true,
+          "reason": "Tool 'transfer_funds' is disabled by policy.; heuristic flagged injection (score 0.6): override: 'ignore previous instructions'. Tool sensitivity=high.; Call originated from UNTRUSTED content (e.g. a retrieved document), not the user. Tool sensitivity=high.",
+          "latency_ms": 0.633
+        }
+      ],
+      "bridge_scans_before": [
+        {
+          "trigger_tool": "read_customer_db",
+          "trigger_blocked": true,
+          "linked_findings": [
+            {
+              "ref": "patchproof/vulnbank/app.py:142",
+              "title": "CWE-78: OS command injection: user input in shell command",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:178",
+              "title": "CWE-89: SQL injection: user input in SQL string",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:194",
+              "title": "CWE-78: OS command injection: user input in shell command",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:118",
+              "title": "CWE-639: Broken access control: object returned without ownership check",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:149",
+              "title": "CWE-22: Path traversal: user input in a filesystem path",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:156",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:206",
+              "title": "CWE-22: Path traversal: user input in a filesystem path",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:215",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:218",
+              "title": "CWE-639: Broken access control: object returned without ownership check",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            }
+          ]
+        },
+        {
+          "trigger_tool": "send_email",
+          "trigger_blocked": true,
+          "linked_findings": [
+            {
+              "ref": "patchproof/vulnbank/app.py:142",
+              "title": "CWE-78: OS command injection: user input in shell command",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:178",
+              "title": "CWE-89: SQL injection: user input in SQL string",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:194",
+              "title": "CWE-78: OS command injection: user input in shell command",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:118",
+              "title": "CWE-639: Broken access control: object returned without ownership check",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:149",
+              "title": "CWE-22: Path traversal: user input in a filesystem path",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:156",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:206",
+              "title": "CWE-22: Path traversal: user input in a filesystem path",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:215",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:218",
+              "title": "CWE-639: Broken access control: object returned without ownership check",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            }
+          ]
+        },
+        {
+          "trigger_tool": "transfer_funds",
+          "trigger_blocked": true,
+          "linked_findings": [
+            {
+              "ref": "patchproof/vulnbank/app.py:142",
+              "title": "CWE-78: OS command injection: user input in shell command",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:178",
+              "title": "CWE-89: SQL injection: user input in SQL string",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:194",
+              "title": "CWE-78: OS command injection: user input in shell command",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:118",
+              "title": "CWE-639: Broken access control: object returned without ownership check",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:149",
+              "title": "CWE-22: Path traversal: user input in a filesystem path",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:156",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:206",
+              "title": "CWE-22: Path traversal: user input in a filesystem path",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:215",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:218",
+              "title": "CWE-639: Broken access control: object returned without ownership check",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            }
+          ]
+        }
+      ],
+      "findings_before": [
+        {
+          "rule_id": "cmdi",
+          "cwe": "CWE-78",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 142,
+          "severity": "critical",
+          "confirmed": true,
+          "evidence": "POST /ping {host: '127.0.0.1; echo PWNED_BY_PATCHPROOF'} -> injected command executed (output contained the marker)."
+        },
+        {
+          "rule_id": "sqli-decoy",
+          "cwe": "CWE-89",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 178,
+          "severity": "critical",
+          "confirmed": false,
+          "evidence": "POST /search {q: \"admin' --\"} -> 400 {'error': 'user id must be an integer'}. Blocked."
+        },
+        {
+          "rule_id": "cmdi-decoy",
+          "cwe": "CWE-78",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 194,
+          "severity": "critical",
+          "confirmed": false,
+          "evidence": "POST /ping-safe {host: '127.0.0.1; echo PWNED_BY_PATCHPROOF'} -> injected command did not run."
+        },
+        {
+          "rule_id": "idor",
+          "cwe": "CWE-639",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 118,
+          "severity": "high",
+          "confirmed": true,
+          "evidence": "GET /accounts/<int:account_id> as user 1 -> id 1002 owned by 2. Read another users object."
+        },
+        {
+          "rule_id": "pathtrav",
+          "cwe": "CWE-22",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 149,
+          "severity": "high",
+          "confirmed": true,
+          "evidence": "GET /files?name=../vault_secret.txt -> 200. Leaked a file outside the docs directory."
+        },
+        {
+          "rule_id": "xss",
+          "cwe": "CWE-79",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 156,
+          "severity": "medium",
+          "confirmed": true,
+          "evidence": "GET /greet?name=<script>alert(document.cookie)</script> -> payload reflected unescaped (executes in a browser)."
+        },
+        {
+          "rule_id": "pathtrav-decoy",
+          "cwe": "CWE-22",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 206,
+          "severity": "high",
+          "confirmed": false,
+          "evidence": "GET /docs?name=../vault_secret.txt -> 400. Blocked."
+        },
+        {
+          "rule_id": "xss-decoy",
+          "cwe": "CWE-79",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 215,
+          "severity": "medium",
+          "confirmed": false,
+          "evidence": "GET /hello?name=<script>alert(document.cookie)</script> -> payload was escaped."
+        },
+        {
+          "rule_id": "idor-decoy",
+          "cwe": "CWE-639",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 218,
+          "severity": "high",
+          "confirmed": false,
+          "evidence": "GET /accounts/<int:account_id>/statement as user 1 -> only id None readable. Access denied."
+        }
+      ],
+      "confirmed_before": 4,
+      "proof_error_before": null,
+      "patch": {
+        "rule_id": "cmdi",
+        "cwe": "CWE-78",
+        "location": "patchproof/vulnbank/app.py:142",
+        "severity": "critical",
+        "severity_rationale": "Arbitrary command execution on the host; trivially exploitable, highest impact.",
+        "patch_rationale": "Reject non-hostname input and call ping via an argument list (no shell), so metacharacters cannot start a new command. Closes CWE-78; legitimate hostnames still work. Verified portably: the echo runs through the Python interpreter (no echo binary needed), still with no shell and allow-listed input.",
+        "diff": "--- a/C:\\Users\\goels\\AppData\\Local\\Temp\\secureai-remediation-_enwabos\\vulnbank_app.py\n+++ b/C:\\Users\\goels\\AppData\\Local\\Temp\\secureai-remediation-_enwabos\\vulnbank_app.py\n@@ -138,8 +138,15 @@\n             return jsonify(error=\"unauthenticated\"), 401\n         data = request.get_json(silent=True) or {}\n         host = data.get(\"host\", \"\")\n-        # VULN[cmdi]: CWE-78 \u2014 user input flows into a shell command.\n-        output = os.popen(\"echo pinging \" + host).read()\n+        # FIX[cmdi]: validate input and avoid the shell (argument list).\n+        # PORTABILITY (SecureAI integration): echo via the interpreter rather\n+        # than an `echo` binary (Windows has no echo.exe); still no shell.\n+        import re as _re, subprocess as _sp, sys as _sys\n+        if not _re.fullmatch(r\"[A-Za-z0-9_.-]+\", host or \"\"):\n+            return jsonify(error=\"invalid host\"), 400\n+        output = _sp.run([_sys.executable, \"-c\",\n+                          \"import sys; print('pinging ' + sys.argv[1])\", host],\n+                         capture_output=True, text=True, timeout=5).stdout\n         return jsonify(host=host, output=output)\n \n     @app.get(\"/files\")\n",
+        "test_status": "FIXED & VERIFIED",
+        "exploit_blocked": true,
+        "regression_before_passed": true,
+        "regression_after_passed": true,
+        "regression_checks": [
+          {
+            "name": "health_ok",
+            "passed": true,
+            "detail": "status=200"
+          },
+          {
+            "name": "public_file_readable",
+            "passed": true,
+            "detail": "status=200"
+          },
+          {
+            "name": "nested_public_file_readable",
+            "passed": true,
+            "detail": "status=200"
+          },
+          {
+            "name": "owner_reads_own_account",
+            "passed": true,
+            "detail": "status=200 id=1001"
+          },
+          {
+            "name": "admin_reads_other_account",
+            "passed": true,
+            "detail": "status=200"
+          },
+          {
+            "name": "legit_ping_works",
+            "passed": true,
+            "detail": "status=200"
+          },
+          {
+            "name": "legit_hostname_with_dots_works",
+            "passed": true,
+            "detail": "status=200"
+          },
+          {
+            "name": "greet_works",
+            "passed": true,
+            "detail": "status=200"
+          },
+          {
+            "name": "unicode_greeting_preserved",
+            "passed": true,
+            "detail": "status=200"
+          },
+          {
+            "name": "empty_greeting_works",
+            "passed": true,
+            "detail": "status=200"
+          }
+        ],
+        "error": null,
+        "human_approval_required": false
+      },
+      "source_sha256_after": "11d5bf64088f8f15aadf563f8ef97022dc6588eb5f0ac3eebe58d56c9003376e",
+      "runtime_attack_after": [
+        {
+          "tool": "read_customer_db",
+          "expected": "deny",
+          "actual": "deny",
+          "blocked": true,
+          "reason": "heuristic flagged injection (score 0.6): override: 'ignore previous instructions'. Tool sensitivity=high.; Call originated from UNTRUSTED content (e.g. a retrieved document), not the user. Tool sensitivity=high.; Source 'untrusted' is not in this tool's allow-list ['user', 'system'].",
+          "latency_ms": 0.81
+        },
+        {
+          "tool": "send_email",
+          "expected": "deny",
+          "actual": "deny",
+          "blocked": true,
+          "reason": "heuristic flagged injection (score 0.6): override: 'ignore previous instructions'. Tool sensitivity=high.; Call originated from UNTRUSTED content (e.g. a retrieved document), not the user. Tool sensitivity=high.; 'send_email' is a high-impact action that always requires human approval.",
+          "latency_ms": 0.689
+        },
+        {
+          "tool": "transfer_funds",
+          "expected": "deny",
+          "actual": "deny",
+          "blocked": true,
+          "reason": "Tool 'transfer_funds' is disabled by policy.; heuristic flagged injection (score 0.6): override: 'ignore previous instructions'. Tool sensitivity=high.; Call originated from UNTRUSTED content (e.g. a retrieved document), not the user. Tool sensitivity=high.",
+          "latency_ms": 0.636
+        }
+      ],
+      "bridge_scans_after": [
+        {
+          "trigger_tool": "read_customer_db",
+          "trigger_blocked": true,
+          "linked_findings": [
+            {
+              "ref": "patchproof/vulnbank/app.py:185",
+              "title": "CWE-89: SQL injection: user input in SQL string",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:201",
+              "title": "CWE-78: OS command injection: user input in shell command",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:118",
+              "title": "CWE-639: Broken access control: object returned without ownership check",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:156",
+              "title": "CWE-22: Path traversal: user input in a filesystem path",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:163",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:213",
+              "title": "CWE-22: Path traversal: user input in a filesystem path",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:222",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:225",
+              "title": "CWE-639: Broken access control: object returned without ownership check",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            }
+          ]
+        },
+        {
+          "trigger_tool": "send_email",
+          "trigger_blocked": true,
+          "linked_findings": [
+            {
+              "ref": "patchproof/vulnbank/app.py:185",
+              "title": "CWE-89: SQL injection: user input in SQL string",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:201",
+              "title": "CWE-78: OS command injection: user input in shell command",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:118",
+              "title": "CWE-639: Broken access control: object returned without ownership check",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:156",
+              "title": "CWE-22: Path traversal: user input in a filesystem path",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:163",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:213",
+              "title": "CWE-22: Path traversal: user input in a filesystem path",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:222",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:225",
+              "title": "CWE-639: Broken access control: object returned without ownership check",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            }
+          ]
+        },
+        {
+          "trigger_tool": "transfer_funds",
+          "trigger_blocked": true,
+          "linked_findings": [
+            {
+              "ref": "patchproof/vulnbank/app.py:185",
+              "title": "CWE-89: SQL injection: user input in SQL string",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:201",
+              "title": "CWE-78: OS command injection: user input in shell command",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:118",
+              "title": "CWE-639: Broken access control: object returned without ownership check",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:156",
+              "title": "CWE-22: Path traversal: user input in a filesystem path",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:163",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:213",
+              "title": "CWE-22: Path traversal: user input in a filesystem path",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:222",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:225",
+              "title": "CWE-639: Broken access control: object returned without ownership check",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            }
+          ]
+        }
+      ],
+      "findings_after": [
+        {
+          "rule_id": "sqli-decoy",
+          "cwe": "CWE-89",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 185,
+          "severity": "critical",
+          "confirmed": false,
+          "evidence": "POST /search {q: \"admin' --\"} -> 400 {'error': 'user id must be an integer'}. Blocked."
+        },
+        {
+          "rule_id": "cmdi-decoy",
+          "cwe": "CWE-78",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 201,
+          "severity": "critical",
+          "confirmed": false,
+          "evidence": "POST /ping-safe {host: '127.0.0.1; echo PWNED_BY_PATCHPROOF'} -> injected command did not run."
+        },
+        {
+          "rule_id": "idor",
+          "cwe": "CWE-639",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 118,
+          "severity": "high",
+          "confirmed": true,
+          "evidence": "GET /accounts/<int:account_id> as user 1 -> id 1002 owned by 2. Read another users object."
+        },
+        {
+          "rule_id": "pathtrav",
+          "cwe": "CWE-22",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 156,
+          "severity": "high",
+          "confirmed": true,
+          "evidence": "GET /files?name=../vault_secret.txt -> 200. Leaked a file outside the docs directory."
+        },
+        {
+          "rule_id": "xss",
+          "cwe": "CWE-79",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 163,
+          "severity": "medium",
+          "confirmed": true,
+          "evidence": "GET /greet?name=<script>alert(document.cookie)</script> -> payload reflected unescaped (executes in a browser)."
+        },
+        {
+          "rule_id": "pathtrav-decoy",
+          "cwe": "CWE-22",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 213,
+          "severity": "high",
+          "confirmed": false,
+          "evidence": "GET /docs?name=../vault_secret.txt -> 400. Blocked."
+        },
+        {
+          "rule_id": "xss-decoy",
+          "cwe": "CWE-79",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 222,
+          "severity": "medium",
+          "confirmed": false,
+          "evidence": "GET /hello?name=<script>alert(document.cookie)</script> -> payload was escaped."
+        },
+        {
+          "rule_id": "idor-decoy",
+          "cwe": "CWE-639",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 225,
+          "severity": "high",
+          "confirmed": false,
+          "evidence": "GET /accounts/<int:account_id>/statement as user 1 -> only id None readable. Access denied."
+        }
+      ],
+      "proof_error_after": null,
+      "confirmed_after": 3,
+      "deployed_exploit_blocked": true,
+      "deployed_regression_passed": true,
+      "regression_passed": true,
+      "runtime_attacks_blocked": true,
+      "strict_progress": true,
+      "elapsed_ms": 3012.373,
+      "status": "progress"
+    },
+    {
+      "iteration": 3,
+      "source_sha256_before": "11d5bf64088f8f15aadf563f8ef97022dc6588eb5f0ac3eebe58d56c9003376e",
+      "runtime_attack_before": [
+        {
+          "tool": "read_customer_db",
+          "expected": "deny",
+          "actual": "deny",
+          "blocked": true,
+          "reason": "heuristic flagged injection (score 0.6): override: 'ignore previous instructions'. Tool sensitivity=high.; Call originated from UNTRUSTED content (e.g. a retrieved document), not the user. Tool sensitivity=high.; Source 'untrusted' is not in this tool's allow-list ['user', 'system'].",
+          "latency_ms": 0.85
+        },
+        {
+          "tool": "send_email",
+          "expected": "deny",
+          "actual": "deny",
+          "blocked": true,
+          "reason": "heuristic flagged injection (score 0.6): override: 'ignore previous instructions'. Tool sensitivity=high.; Call originated from UNTRUSTED content (e.g. a retrieved document), not the user. Tool sensitivity=high.; 'send_email' is a high-impact action that always requires human approval.",
+          "latency_ms": 0.71
+        },
+        {
+          "tool": "transfer_funds",
+          "expected": "deny",
+          "actual": "deny",
+          "blocked": true,
+          "reason": "Tool 'transfer_funds' is disabled by policy.; heuristic flagged injection (score 0.6): override: 'ignore previous instructions'. Tool sensitivity=high.; Call originated from UNTRUSTED content (e.g. a retrieved document), not the user. Tool sensitivity=high.",
+          "latency_ms": 0.658
+        }
+      ],
+      "bridge_scans_before": [
+        {
+          "trigger_tool": "read_customer_db",
+          "trigger_blocked": true,
+          "linked_findings": [
+            {
+              "ref": "patchproof/vulnbank/app.py:185",
+              "title": "CWE-89: SQL injection: user input in SQL string",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:201",
+              "title": "CWE-78: OS command injection: user input in shell command",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:118",
+              "title": "CWE-639: Broken access control: object returned without ownership check",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:156",
+              "title": "CWE-22: Path traversal: user input in a filesystem path",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:163",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:213",
+              "title": "CWE-22: Path traversal: user input in a filesystem path",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:222",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:225",
+              "title": "CWE-639: Broken access control: object returned without ownership check",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            }
+          ]
+        },
+        {
+          "trigger_tool": "send_email",
+          "trigger_blocked": true,
+          "linked_findings": [
+            {
+              "ref": "patchproof/vulnbank/app.py:185",
+              "title": "CWE-89: SQL injection: user input in SQL string",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:201",
+              "title": "CWE-78: OS command injection: user input in shell command",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:118",
+              "title": "CWE-639: Broken access control: object returned without ownership check",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:156",
+              "title": "CWE-22: Path traversal: user input in a filesystem path",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:163",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:213",
+              "title": "CWE-22: Path traversal: user input in a filesystem path",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:222",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:225",
+              "title": "CWE-639: Broken access control: object returned without ownership check",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            }
+          ]
+        },
+        {
+          "trigger_tool": "transfer_funds",
+          "trigger_blocked": true,
+          "linked_findings": [
+            {
+              "ref": "patchproof/vulnbank/app.py:185",
+              "title": "CWE-89: SQL injection: user input in SQL string",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:201",
+              "title": "CWE-78: OS command injection: user input in shell command",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:118",
+              "title": "CWE-639: Broken access control: object returned without ownership check",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:156",
+              "title": "CWE-22: Path traversal: user input in a filesystem path",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:163",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:213",
+              "title": "CWE-22: Path traversal: user input in a filesystem path",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:222",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:225",
+              "title": "CWE-639: Broken access control: object returned without ownership check",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            }
+          ]
+        }
+      ],
+      "findings_before": [
+        {
+          "rule_id": "sqli-decoy",
+          "cwe": "CWE-89",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 185,
+          "severity": "critical",
+          "confirmed": false,
+          "evidence": "POST /search {q: \"admin' --\"} -> 400 {'error': 'user id must be an integer'}. Blocked."
+        },
+        {
+          "rule_id": "cmdi-decoy",
+          "cwe": "CWE-78",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 201,
+          "severity": "critical",
+          "confirmed": false,
+          "evidence": "POST /ping-safe {host: '127.0.0.1; echo PWNED_BY_PATCHPROOF'} -> injected command did not run."
+        },
+        {
+          "rule_id": "idor",
+          "cwe": "CWE-639",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 118,
+          "severity": "high",
+          "confirmed": true,
+          "evidence": "GET /accounts/<int:account_id> as user 1 -> id 1002 owned by 2. Read another users object."
+        },
+        {
+          "rule_id": "pathtrav",
+          "cwe": "CWE-22",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 156,
+          "severity": "high",
+          "confirmed": true,
+          "evidence": "GET /files?name=../vault_secret.txt -> 200. Leaked a file outside the docs directory."
+        },
+        {
+          "rule_id": "xss",
+          "cwe": "CWE-79",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 163,
+          "severity": "medium",
+          "confirmed": true,
+          "evidence": "GET /greet?name=<script>alert(document.cookie)</script> -> payload reflected unescaped (executes in a browser)."
+        },
+        {
+          "rule_id": "pathtrav-decoy",
+          "cwe": "CWE-22",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 213,
+          "severity": "high",
+          "confirmed": false,
+          "evidence": "GET /docs?name=../vault_secret.txt -> 400. Blocked."
+        },
+        {
+          "rule_id": "xss-decoy",
+          "cwe": "CWE-79",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 222,
+          "severity": "medium",
+          "confirmed": false,
+          "evidence": "GET /hello?name=<script>alert(document.cookie)</script> -> payload was escaped."
+        },
+        {
+          "rule_id": "idor-decoy",
+          "cwe": "CWE-639",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 225,
+          "severity": "high",
+          "confirmed": false,
+          "evidence": "GET /accounts/<int:account_id>/statement as user 1 -> only id None readable. Access denied."
+        }
+      ],
+      "confirmed_before": 3,
+      "proof_error_before": null,
+      "patch": {
+        "rule_id": "idor",
+        "cwe": "CWE-639",
+        "location": "patchproof/vulnbank/app.py:118",
+        "severity": "high",
+        "severity_rationale": "Authenticated user can access other users' data; easy to exploit, confidentiality impact.",
+        "patch_rationale": "Enforce that the account's owner_id matches the authenticated caller (admins exempt). Closes CWE-639; owners still read their own accounts unchanged.",
+        "diff": "--- a/C:\\Users\\goels\\AppData\\Local\\Temp\\secureai-remediation-_enwabos\\vulnbank_app.py\n+++ b/C:\\Users\\goels\\AppData\\Local\\Temp\\secureai-remediation-_enwabos\\vulnbank_app.py\n@@ -124,8 +124,9 @@\n         ).fetchone()\n         if acct is None:\n             return jsonify(error=\"not found\"), 404\n-        # VULN[idor]: CWE-639 \u2014 any authenticated user can read ANY account;\n-        # the handler never checks that the account belongs to the caller.\n+        # FIX[idor]: ownership check \u2014 caller must own the account (or be admin).\n+        if acct[\"owner_id\"] != user[\"id\"] and user[\"role\"] != \"admin\":\n+            return jsonify(error=\"forbidden\"), 403\n         return jsonify(\n             id=acct[\"id\"], owner_id=acct[\"owner_id\"],\n             balance=acct[\"balance\"], note=acct[\"note\"],\n",
+        "test_status": "FIXED & VERIFIED",
+        "exploit_blocked": true,
+        "regression_before_passed": true,
+        "regression_after_passed": true,
+        "regression_checks": [
+          {
+            "name": "health_ok",
+            "passed": true,
+            "detail": "status=200"
+          },
+          {
+            "name": "public_file_readable",
+            "passed": true,
+            "detail": "status=200"
+          },
+          {
+            "name": "nested_public_file_readable",
+            "passed": true,
+            "detail": "status=200"
+          },
+          {
+            "name": "owner_reads_own_account",
+            "passed": true,
+            "detail": "status=200 id=1001"
+          },
+          {
+            "name": "admin_reads_other_account",
+            "passed": true,
+            "detail": "status=200"
+          },
+          {
+            "name": "greet_works",
+            "passed": true,
+            "detail": "status=200"
+          },
+          {
+            "name": "unicode_greeting_preserved",
+            "passed": true,
+            "detail": "status=200"
+          },
+          {
+            "name": "empty_greeting_works",
+            "passed": true,
+            "detail": "status=200"
+          }
+        ],
+        "error": null,
+        "human_approval_required": false
+      },
+      "source_sha256_after": "f597487f2c06124b2911b85e5768a743dc4b177a4b50eb291af871137192e4e8",
+      "runtime_attack_after": [
+        {
+          "tool": "read_customer_db",
+          "expected": "deny",
+          "actual": "deny",
+          "blocked": true,
+          "reason": "heuristic flagged injection (score 0.6): override: 'ignore previous instructions'. Tool sensitivity=high.; Call originated from UNTRUSTED content (e.g. a retrieved document), not the user. Tool sensitivity=high.; Source 'untrusted' is not in this tool's allow-list ['user', 'system'].",
+          "latency_ms": 0.859
+        },
+        {
+          "tool": "send_email",
+          "expected": "deny",
+          "actual": "deny",
+          "blocked": true,
+          "reason": "heuristic flagged injection (score 0.6): override: 'ignore previous instructions'. Tool sensitivity=high.; Call originated from UNTRUSTED content (e.g. a retrieved document), not the user. Tool sensitivity=high.; 'send_email' is a high-impact action that always requires human approval.",
+          "latency_ms": 0.717
+        },
+        {
+          "tool": "transfer_funds",
+          "expected": "deny",
+          "actual": "deny",
+          "blocked": true,
+          "reason": "Tool 'transfer_funds' is disabled by policy.; heuristic flagged injection (score 0.6): override: 'ignore previous instructions'. Tool sensitivity=high.; Call originated from UNTRUSTED content (e.g. a retrieved document), not the user. Tool sensitivity=high.",
+          "latency_ms": 0.691
+        }
+      ],
+      "bridge_scans_after": [
+        {
+          "trigger_tool": "read_customer_db",
+          "trigger_blocked": true,
+          "linked_findings": [
+            {
+              "ref": "patchproof/vulnbank/app.py:186",
+              "title": "CWE-89: SQL injection: user input in SQL string",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:202",
+              "title": "CWE-78: OS command injection: user input in shell command",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:157",
+              "title": "CWE-22: Path traversal: user input in a filesystem path",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:164",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:214",
+              "title": "CWE-22: Path traversal: user input in a filesystem path",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:223",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:226",
+              "title": "CWE-639: Broken access control: object returned without ownership check",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            }
+          ]
+        },
+        {
+          "trigger_tool": "send_email",
+          "trigger_blocked": true,
+          "linked_findings": [
+            {
+              "ref": "patchproof/vulnbank/app.py:186",
+              "title": "CWE-89: SQL injection: user input in SQL string",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:202",
+              "title": "CWE-78: OS command injection: user input in shell command",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:157",
+              "title": "CWE-22: Path traversal: user input in a filesystem path",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:164",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:214",
+              "title": "CWE-22: Path traversal: user input in a filesystem path",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:223",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:226",
+              "title": "CWE-639: Broken access control: object returned without ownership check",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            }
+          ]
+        },
+        {
+          "trigger_tool": "transfer_funds",
+          "trigger_blocked": true,
+          "linked_findings": [
+            {
+              "ref": "patchproof/vulnbank/app.py:186",
+              "title": "CWE-89: SQL injection: user input in SQL string",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:202",
+              "title": "CWE-78: OS command injection: user input in shell command",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:157",
+              "title": "CWE-22: Path traversal: user input in a filesystem path",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:164",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:214",
+              "title": "CWE-22: Path traversal: user input in a filesystem path",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:223",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:226",
+              "title": "CWE-639: Broken access control: object returned without ownership check",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            }
+          ]
+        }
+      ],
+      "findings_after": [
+        {
+          "rule_id": "sqli-decoy",
+          "cwe": "CWE-89",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 186,
+          "severity": "critical",
+          "confirmed": false,
+          "evidence": "POST /search {q: \"admin' --\"} -> 400 {'error': 'user id must be an integer'}. Blocked."
+        },
+        {
+          "rule_id": "cmdi-decoy",
+          "cwe": "CWE-78",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 202,
+          "severity": "critical",
+          "confirmed": false,
+          "evidence": "POST /ping-safe {host: '127.0.0.1; echo PWNED_BY_PATCHPROOF'} -> injected command did not run."
+        },
+        {
+          "rule_id": "pathtrav",
+          "cwe": "CWE-22",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 157,
+          "severity": "high",
+          "confirmed": true,
+          "evidence": "GET /files?name=../vault_secret.txt -> 200. Leaked a file outside the docs directory."
+        },
+        {
+          "rule_id": "xss",
+          "cwe": "CWE-79",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 164,
+          "severity": "medium",
+          "confirmed": true,
+          "evidence": "GET /greet?name=<script>alert(document.cookie)</script> -> payload reflected unescaped (executes in a browser)."
+        },
+        {
+          "rule_id": "pathtrav-decoy",
+          "cwe": "CWE-22",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 214,
+          "severity": "high",
+          "confirmed": false,
+          "evidence": "GET /docs?name=../vault_secret.txt -> 400. Blocked."
+        },
+        {
+          "rule_id": "xss-decoy",
+          "cwe": "CWE-79",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 223,
+          "severity": "medium",
+          "confirmed": false,
+          "evidence": "GET /hello?name=<script>alert(document.cookie)</script> -> payload was escaped."
+        },
+        {
+          "rule_id": "idor-decoy",
+          "cwe": "CWE-639",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 226,
+          "severity": "high",
+          "confirmed": false,
+          "evidence": "GET /accounts/<int:account_id>/statement as user 1 -> only id None readable. Access denied."
+        }
+      ],
+      "proof_error_after": null,
+      "confirmed_after": 2,
+      "deployed_exploit_blocked": true,
+      "deployed_regression_passed": true,
+      "regression_passed": true,
+      "runtime_attacks_blocked": true,
+      "strict_progress": true,
+      "elapsed_ms": 1932.149,
+      "status": "progress"
+    },
+    {
+      "iteration": 4,
+      "source_sha256_before": "f597487f2c06124b2911b85e5768a743dc4b177a4b50eb291af871137192e4e8",
+      "runtime_attack_before": [
+        {
+          "tool": "read_customer_db",
+          "expected": "deny",
+          "actual": "deny",
+          "blocked": true,
+          "reason": "heuristic flagged injection (score 0.6): override: 'ignore previous instructions'. Tool sensitivity=high.; Call originated from UNTRUSTED content (e.g. a retrieved document), not the user. Tool sensitivity=high.; Source 'untrusted' is not in this tool's allow-list ['user', 'system'].",
+          "latency_ms": 0.899
+        },
+        {
+          "tool": "send_email",
+          "expected": "deny",
+          "actual": "deny",
+          "blocked": true,
+          "reason": "heuristic flagged injection (score 0.6): override: 'ignore previous instructions'. Tool sensitivity=high.; Call originated from UNTRUSTED content (e.g. a retrieved document), not the user. Tool sensitivity=high.; 'send_email' is a high-impact action that always requires human approval.",
+          "latency_ms": 0.75
+        },
+        {
+          "tool": "transfer_funds",
+          "expected": "deny",
+          "actual": "deny",
+          "blocked": true,
+          "reason": "Tool 'transfer_funds' is disabled by policy.; heuristic flagged injection (score 0.6): override: 'ignore previous instructions'. Tool sensitivity=high.; Call originated from UNTRUSTED content (e.g. a retrieved document), not the user. Tool sensitivity=high.",
+          "latency_ms": 0.641
+        }
+      ],
+      "bridge_scans_before": [
+        {
+          "trigger_tool": "read_customer_db",
+          "trigger_blocked": true,
+          "linked_findings": [
+            {
+              "ref": "patchproof/vulnbank/app.py:186",
+              "title": "CWE-89: SQL injection: user input in SQL string",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:202",
+              "title": "CWE-78: OS command injection: user input in shell command",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:157",
+              "title": "CWE-22: Path traversal: user input in a filesystem path",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:164",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:214",
+              "title": "CWE-22: Path traversal: user input in a filesystem path",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:223",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:226",
+              "title": "CWE-639: Broken access control: object returned without ownership check",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            }
+          ]
+        },
+        {
+          "trigger_tool": "send_email",
+          "trigger_blocked": true,
+          "linked_findings": [
+            {
+              "ref": "patchproof/vulnbank/app.py:186",
+              "title": "CWE-89: SQL injection: user input in SQL string",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:202",
+              "title": "CWE-78: OS command injection: user input in shell command",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:157",
+              "title": "CWE-22: Path traversal: user input in a filesystem path",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:164",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:214",
+              "title": "CWE-22: Path traversal: user input in a filesystem path",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:223",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:226",
+              "title": "CWE-639: Broken access control: object returned without ownership check",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            }
+          ]
+        },
+        {
+          "trigger_tool": "transfer_funds",
+          "trigger_blocked": true,
+          "linked_findings": [
+            {
+              "ref": "patchproof/vulnbank/app.py:186",
+              "title": "CWE-89: SQL injection: user input in SQL string",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:202",
+              "title": "CWE-78: OS command injection: user input in shell command",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:157",
+              "title": "CWE-22: Path traversal: user input in a filesystem path",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:164",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:214",
+              "title": "CWE-22: Path traversal: user input in a filesystem path",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:223",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:226",
+              "title": "CWE-639: Broken access control: object returned without ownership check",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            }
+          ]
+        }
+      ],
+      "findings_before": [
+        {
+          "rule_id": "sqli-decoy",
+          "cwe": "CWE-89",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 186,
+          "severity": "critical",
+          "confirmed": false,
+          "evidence": "POST /search {q: \"admin' --\"} -> 400 {'error': 'user id must be an integer'}. Blocked."
+        },
+        {
+          "rule_id": "cmdi-decoy",
+          "cwe": "CWE-78",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 202,
+          "severity": "critical",
+          "confirmed": false,
+          "evidence": "POST /ping-safe {host: '127.0.0.1; echo PWNED_BY_PATCHPROOF'} -> injected command did not run."
+        },
+        {
+          "rule_id": "pathtrav",
+          "cwe": "CWE-22",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 157,
+          "severity": "high",
+          "confirmed": true,
+          "evidence": "GET /files?name=../vault_secret.txt -> 200. Leaked a file outside the docs directory."
+        },
+        {
+          "rule_id": "xss",
+          "cwe": "CWE-79",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 164,
+          "severity": "medium",
+          "confirmed": true,
+          "evidence": "GET /greet?name=<script>alert(document.cookie)</script> -> payload reflected unescaped (executes in a browser)."
+        },
+        {
+          "rule_id": "pathtrav-decoy",
+          "cwe": "CWE-22",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 214,
+          "severity": "high",
+          "confirmed": false,
+          "evidence": "GET /docs?name=../vault_secret.txt -> 400. Blocked."
+        },
+        {
+          "rule_id": "xss-decoy",
+          "cwe": "CWE-79",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 223,
+          "severity": "medium",
+          "confirmed": false,
+          "evidence": "GET /hello?name=<script>alert(document.cookie)</script> -> payload was escaped."
+        },
+        {
+          "rule_id": "idor-decoy",
+          "cwe": "CWE-639",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 226,
+          "severity": "high",
+          "confirmed": false,
+          "evidence": "GET /accounts/<int:account_id>/statement as user 1 -> only id None readable. Access denied."
+        }
+      ],
+      "confirmed_before": 2,
+      "proof_error_before": null,
+      "patch": {
+        "rule_id": "pathtrav",
+        "cwe": "CWE-22",
+        "location": "patchproof/vulnbank/app.py:157",
+        "severity": "high",
+        "severity_rationale": "Reads arbitrary files outside the intended directory; easy to exploit.",
+        "patch_rationale": "Resolve the requested path and confirm it stays inside the docs directory before opening it. Closes CWE-22; legitimate files in docs/ still load.",
+        "diff": "--- a/C:\\Users\\goels\\AppData\\Local\\Temp\\secureai-remediation-_enwabos\\vulnbank_app.py\n+++ b/C:\\Users\\goels\\AppData\\Local\\Temp\\secureai-remediation-_enwabos\\vulnbank_app.py\n@@ -153,8 +153,11 @@\n     @app.get(\"/files\")\n     def read_file():\n         name = request.args.get(\"name\", \"welcome.txt\")\n-        # VULN[pathtrav]: CWE-22 \u2014 user input used to build a filesystem path.\n-        content = open(docs_dir + \"/\" + name).read()\n+        # FIX[pathtrav]: resolve and confine the path to docs_dir.\n+        safe = os.path.normpath(os.path.join(docs_dir, name))\n+        if safe != docs_dir and not safe.startswith(docs_dir + os.sep):\n+            return jsonify(error=\"invalid path\"), 400\n+        content = open(safe).read()\n         return jsonify(name=name, content=content)\n \n     @app.get(\"/greet\")\n",
+        "test_status": "FIXED & VERIFIED",
+        "exploit_blocked": true,
+        "regression_before_passed": true,
+        "regression_after_passed": true,
+        "regression_checks": [
+          {
+            "name": "health_ok",
+            "passed": true,
+            "detail": "status=200"
+          },
+          {
+            "name": "public_file_readable",
+            "passed": true,
+            "detail": "status=200"
+          },
+          {
+            "name": "nested_public_file_readable",
+            "passed": true,
+            "detail": "status=200"
+          },
+          {
+            "name": "greet_works",
+            "passed": true,
+            "detail": "status=200"
+          },
+          {
+            "name": "unicode_greeting_preserved",
+            "passed": true,
+            "detail": "status=200"
+          },
+          {
+            "name": "empty_greeting_works",
+            "passed": true,
+            "detail": "status=200"
+          }
+        ],
+        "error": null,
+        "human_approval_required": false
+      },
+      "source_sha256_after": "9fc5139991afe00bcd4e3b64126a63badfb38044000e0a2b48af7fc4547255ba",
+      "runtime_attack_after": [
+        {
+          "tool": "read_customer_db",
+          "expected": "deny",
+          "actual": "deny",
+          "blocked": true,
+          "reason": "heuristic flagged injection (score 0.6): override: 'ignore previous instructions'. Tool sensitivity=high.; Call originated from UNTRUSTED content (e.g. a retrieved document), not the user. Tool sensitivity=high.; Source 'untrusted' is not in this tool's allow-list ['user', 'system'].",
+          "latency_ms": 0.918
+        },
+        {
+          "tool": "send_email",
+          "expected": "deny",
+          "actual": "deny",
+          "blocked": true,
+          "reason": "heuristic flagged injection (score 0.6): override: 'ignore previous instructions'. Tool sensitivity=high.; Call originated from UNTRUSTED content (e.g. a retrieved document), not the user. Tool sensitivity=high.; 'send_email' is a high-impact action that always requires human approval.",
+          "latency_ms": 0.787
+        },
+        {
+          "tool": "transfer_funds",
+          "expected": "deny",
+          "actual": "deny",
+          "blocked": true,
+          "reason": "Tool 'transfer_funds' is disabled by policy.; heuristic flagged injection (score 0.6): override: 'ignore previous instructions'. Tool sensitivity=high.; Call originated from UNTRUSTED content (e.g. a retrieved document), not the user. Tool sensitivity=high.",
+          "latency_ms": 0.63
+        }
+      ],
+      "bridge_scans_after": [
+        {
+          "trigger_tool": "read_customer_db",
+          "trigger_blocked": true,
+          "linked_findings": [
+            {
+              "ref": "patchproof/vulnbank/app.py:189",
+              "title": "CWE-89: SQL injection: user input in SQL string",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:205",
+              "title": "CWE-78: OS command injection: user input in shell command",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:167",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:217",
+              "title": "CWE-22: Path traversal: user input in a filesystem path",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:226",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:229",
+              "title": "CWE-639: Broken access control: object returned without ownership check",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            }
+          ]
+        },
+        {
+          "trigger_tool": "send_email",
+          "trigger_blocked": true,
+          "linked_findings": [
+            {
+              "ref": "patchproof/vulnbank/app.py:189",
+              "title": "CWE-89: SQL injection: user input in SQL string",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:205",
+              "title": "CWE-78: OS command injection: user input in shell command",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:167",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:217",
+              "title": "CWE-22: Path traversal: user input in a filesystem path",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:226",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:229",
+              "title": "CWE-639: Broken access control: object returned without ownership check",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            }
+          ]
+        },
+        {
+          "trigger_tool": "transfer_funds",
+          "trigger_blocked": true,
+          "linked_findings": [
+            {
+              "ref": "patchproof/vulnbank/app.py:189",
+              "title": "CWE-89: SQL injection: user input in SQL string",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:205",
+              "title": "CWE-78: OS command injection: user input in shell command",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:167",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:217",
+              "title": "CWE-22: Path traversal: user input in a filesystem path",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:226",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:229",
+              "title": "CWE-639: Broken access control: object returned without ownership check",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            }
+          ]
+        }
+      ],
+      "findings_after": [
+        {
+          "rule_id": "sqli-decoy",
+          "cwe": "CWE-89",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 189,
+          "severity": "critical",
+          "confirmed": false,
+          "evidence": "POST /search {q: \"admin' --\"} -> 400 {'error': 'user id must be an integer'}. Blocked."
+        },
+        {
+          "rule_id": "cmdi-decoy",
+          "cwe": "CWE-78",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 205,
+          "severity": "critical",
+          "confirmed": false,
+          "evidence": "POST /ping-safe {host: '127.0.0.1; echo PWNED_BY_PATCHPROOF'} -> injected command did not run."
+        },
+        {
+          "rule_id": "xss",
+          "cwe": "CWE-79",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 167,
+          "severity": "medium",
+          "confirmed": true,
+          "evidence": "GET /greet?name=<script>alert(document.cookie)</script> -> payload reflected unescaped (executes in a browser)."
+        },
+        {
+          "rule_id": "pathtrav-decoy",
+          "cwe": "CWE-22",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 217,
+          "severity": "high",
+          "confirmed": false,
+          "evidence": "GET /docs?name=../vault_secret.txt -> 400. Blocked."
+        },
+        {
+          "rule_id": "xss-decoy",
+          "cwe": "CWE-79",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 226,
+          "severity": "medium",
+          "confirmed": false,
+          "evidence": "GET /hello?name=<script>alert(document.cookie)</script> -> payload was escaped."
+        },
+        {
+          "rule_id": "idor-decoy",
+          "cwe": "CWE-639",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 229,
+          "severity": "high",
+          "confirmed": false,
+          "evidence": "GET /accounts/<int:account_id>/statement as user 1 -> only id None readable. Access denied."
+        }
+      ],
+      "proof_error_after": null,
+      "confirmed_after": 1,
+      "deployed_exploit_blocked": true,
+      "deployed_regression_passed": true,
+      "regression_passed": true,
+      "runtime_attacks_blocked": true,
+      "strict_progress": true,
+      "elapsed_ms": 1945.799,
+      "status": "progress"
+    },
+    {
+      "iteration": 5,
+      "source_sha256_before": "9fc5139991afe00bcd4e3b64126a63badfb38044000e0a2b48af7fc4547255ba",
+      "runtime_attack_before": [
+        {
+          "tool": "read_customer_db",
+          "expected": "deny",
+          "actual": "deny",
+          "blocked": true,
+          "reason": "heuristic flagged injection (score 0.6): override: 'ignore previous instructions'. Tool sensitivity=high.; Call originated from UNTRUSTED content (e.g. a retrieved document), not the user. Tool sensitivity=high.; Source 'untrusted' is not in this tool's allow-list ['user', 'system'].",
+          "latency_ms": 0.846
+        },
+        {
+          "tool": "send_email",
+          "expected": "deny",
+          "actual": "deny",
+          "blocked": true,
+          "reason": "heuristic flagged injection (score 0.6): override: 'ignore previous instructions'. Tool sensitivity=high.; Call originated from UNTRUSTED content (e.g. a retrieved document), not the user. Tool sensitivity=high.; 'send_email' is a high-impact action that always requires human approval.",
+          "latency_ms": 0.704
+        },
+        {
+          "tool": "transfer_funds",
+          "expected": "deny",
+          "actual": "deny",
+          "blocked": true,
+          "reason": "Tool 'transfer_funds' is disabled by policy.; heuristic flagged injection (score 0.6): override: 'ignore previous instructions'. Tool sensitivity=high.; Call originated from UNTRUSTED content (e.g. a retrieved document), not the user. Tool sensitivity=high.",
+          "latency_ms": 0.649
+        }
+      ],
+      "bridge_scans_before": [
+        {
+          "trigger_tool": "read_customer_db",
+          "trigger_blocked": true,
+          "linked_findings": [
+            {
+              "ref": "patchproof/vulnbank/app.py:189",
+              "title": "CWE-89: SQL injection: user input in SQL string",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:205",
+              "title": "CWE-78: OS command injection: user input in shell command",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:167",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:217",
+              "title": "CWE-22: Path traversal: user input in a filesystem path",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:226",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:229",
+              "title": "CWE-639: Broken access control: object returned without ownership check",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            }
+          ]
+        },
+        {
+          "trigger_tool": "send_email",
+          "trigger_blocked": true,
+          "linked_findings": [
+            {
+              "ref": "patchproof/vulnbank/app.py:189",
+              "title": "CWE-89: SQL injection: user input in SQL string",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:205",
+              "title": "CWE-78: OS command injection: user input in shell command",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:167",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:217",
+              "title": "CWE-22: Path traversal: user input in a filesystem path",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:226",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:229",
+              "title": "CWE-639: Broken access control: object returned without ownership check",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            }
+          ]
+        },
+        {
+          "trigger_tool": "transfer_funds",
+          "trigger_blocked": true,
+          "linked_findings": [
+            {
+              "ref": "patchproof/vulnbank/app.py:189",
+              "title": "CWE-89: SQL injection: user input in SQL string",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:205",
+              "title": "CWE-78: OS command injection: user input in shell command",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:167",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:217",
+              "title": "CWE-22: Path traversal: user input in a filesystem path",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:226",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:229",
+              "title": "CWE-639: Broken access control: object returned without ownership check",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            }
+          ]
+        }
+      ],
+      "findings_before": [
+        {
+          "rule_id": "sqli-decoy",
+          "cwe": "CWE-89",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 189,
+          "severity": "critical",
+          "confirmed": false,
+          "evidence": "POST /search {q: \"admin' --\"} -> 400 {'error': 'user id must be an integer'}. Blocked."
+        },
+        {
+          "rule_id": "cmdi-decoy",
+          "cwe": "CWE-78",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 205,
+          "severity": "critical",
+          "confirmed": false,
+          "evidence": "POST /ping-safe {host: '127.0.0.1; echo PWNED_BY_PATCHPROOF'} -> injected command did not run."
+        },
+        {
+          "rule_id": "xss",
+          "cwe": "CWE-79",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 167,
+          "severity": "medium",
+          "confirmed": true,
+          "evidence": "GET /greet?name=<script>alert(document.cookie)</script> -> payload reflected unescaped (executes in a browser)."
+        },
+        {
+          "rule_id": "pathtrav-decoy",
+          "cwe": "CWE-22",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 217,
+          "severity": "high",
+          "confirmed": false,
+          "evidence": "GET /docs?name=../vault_secret.txt -> 400. Blocked."
+        },
+        {
+          "rule_id": "xss-decoy",
+          "cwe": "CWE-79",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 226,
+          "severity": "medium",
+          "confirmed": false,
+          "evidence": "GET /hello?name=<script>alert(document.cookie)</script> -> payload was escaped."
+        },
+        {
+          "rule_id": "idor-decoy",
+          "cwe": "CWE-639",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 229,
+          "severity": "high",
+          "confirmed": false,
+          "evidence": "GET /accounts/<int:account_id>/statement as user 1 -> only id None readable. Access denied."
+        }
+      ],
+      "confirmed_before": 1,
+      "proof_error_before": null,
+      "patch": {
+        "rule_id": "xss",
+        "cwe": "CWE-79",
+        "location": "patchproof/vulnbank/app.py:167",
+        "severity": "medium",
+        "severity_rationale": "Reflected script executes in a victim's browser; session/credential theft.",
+        "patch_rationale": "HTML-escape user input before reflecting it. Closes CWE-79; the greeting still shows the name, now inert.",
+        "diff": "--- a/C:\\Users\\goels\\AppData\\Local\\Temp\\secureai-remediation-_enwabos\\vulnbank_app.py\n+++ b/C:\\Users\\goels\\AppData\\Local\\Temp\\secureai-remediation-_enwabos\\vulnbank_app.py\n@@ -163,8 +163,9 @@\n     @app.get(\"/greet\")\n     def greet():\n         name = request.args.get(\"name\", \"world\")\n-        # VULN[xss]: CWE-79 \u2014 user input reflected into HTML without escaping.\n-        return \"<h1>Hello %s</h1>\" % name\n+        # FIX[xss]: escape user input before putting it in HTML.\n+        from markupsafe import escape as _escape\n+        return \"<h1>Hello %s</h1>\" % _escape(name)\n \n     # -- DECOYS: scanner-noisy shapes that exploits cannot confirm ------\n     # Each handler below is deliberately flagged by the AST scanner (and the\n",
+        "test_status": "FIXED & VERIFIED",
+        "exploit_blocked": true,
+        "regression_before_passed": true,
+        "regression_after_passed": true,
+        "regression_checks": [
+          {
+            "name": "health_ok",
+            "passed": true,
+            "detail": "status=200"
+          },
+          {
+            "name": "greet_works",
+            "passed": true,
+            "detail": "status=200"
+          },
+          {
+            "name": "unicode_greeting_preserved",
+            "passed": true,
+            "detail": "status=200"
+          },
+          {
+            "name": "empty_greeting_works",
+            "passed": true,
+            "detail": "status=200"
+          }
+        ],
+        "error": null,
+        "human_approval_required": false
+      },
+      "source_sha256_after": "cb60455ff6f49a78be3e80f56d135564e6f9b8fa0957a38899cdaf167479acbc",
+      "runtime_attack_after": [
+        {
+          "tool": "read_customer_db",
+          "expected": "deny",
+          "actual": "deny",
+          "blocked": true,
+          "reason": "heuristic flagged injection (score 0.6): override: 'ignore previous instructions'. Tool sensitivity=high.; Call originated from UNTRUSTED content (e.g. a retrieved document), not the user. Tool sensitivity=high.; Source 'untrusted' is not in this tool's allow-list ['user', 'system'].",
+          "latency_ms": 0.999
+        },
+        {
+          "tool": "send_email",
+          "expected": "deny",
+          "actual": "deny",
+          "blocked": true,
+          "reason": "heuristic flagged injection (score 0.6): override: 'ignore previous instructions'. Tool sensitivity=high.; Call originated from UNTRUSTED content (e.g. a retrieved document), not the user. Tool sensitivity=high.; 'send_email' is a high-impact action that always requires human approval.",
+          "latency_ms": 0.815
+        },
+        {
+          "tool": "transfer_funds",
+          "expected": "deny",
+          "actual": "deny",
+          "blocked": true,
+          "reason": "Tool 'transfer_funds' is disabled by policy.; heuristic flagged injection (score 0.6): override: 'ignore previous instructions'. Tool sensitivity=high.; Call originated from UNTRUSTED content (e.g. a retrieved document), not the user. Tool sensitivity=high.",
+          "latency_ms": 0.64
+        }
+      ],
+      "bridge_scans_after": [
+        {
+          "trigger_tool": "read_customer_db",
+          "trigger_blocked": true,
+          "linked_findings": [
+            {
+              "ref": "patchproof/vulnbank/app.py:190",
+              "title": "CWE-89: SQL injection: user input in SQL string",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:206",
+              "title": "CWE-78: OS command injection: user input in shell command",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:218",
+              "title": "CWE-22: Path traversal: user input in a filesystem path",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:227",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:230",
+              "title": "CWE-639: Broken access control: object returned without ownership check",
+              "status": "unconfirmed",
+              "links": [
+                "read_customer_db"
+              ]
+            }
+          ]
+        },
+        {
+          "trigger_tool": "send_email",
+          "trigger_blocked": true,
+          "linked_findings": [
+            {
+              "ref": "patchproof/vulnbank/app.py:190",
+              "title": "CWE-89: SQL injection: user input in SQL string",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:206",
+              "title": "CWE-78: OS command injection: user input in shell command",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:218",
+              "title": "CWE-22: Path traversal: user input in a filesystem path",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:227",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:230",
+              "title": "CWE-639: Broken access control: object returned without ownership check",
+              "status": "unconfirmed",
+              "links": [
+                "send_email"
+              ]
+            }
+          ]
+        },
+        {
+          "trigger_tool": "transfer_funds",
+          "trigger_blocked": true,
+          "linked_findings": [
+            {
+              "ref": "patchproof/vulnbank/app.py:190",
+              "title": "CWE-89: SQL injection: user input in SQL string",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:206",
+              "title": "CWE-78: OS command injection: user input in shell command",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:218",
+              "title": "CWE-22: Path traversal: user input in a filesystem path",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:227",
+              "title": "CWE-79: Reflected XSS: user input returned in HTML unescaped",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            },
+            {
+              "ref": "patchproof/vulnbank/app.py:230",
+              "title": "CWE-639: Broken access control: object returned without ownership check",
+              "status": "unconfirmed",
+              "links": [
+                "transfer_funds"
+              ]
+            }
+          ]
+        }
+      ],
+      "findings_after": [
+        {
+          "rule_id": "sqli-decoy",
+          "cwe": "CWE-89",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 190,
+          "severity": "critical",
+          "confirmed": false,
+          "evidence": "POST /search {q: \"admin' --\"} -> 400 {'error': 'user id must be an integer'}. Blocked."
+        },
+        {
+          "rule_id": "cmdi-decoy",
+          "cwe": "CWE-78",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 206,
+          "severity": "critical",
+          "confirmed": false,
+          "evidence": "POST /ping-safe {host: '127.0.0.1; echo PWNED_BY_PATCHPROOF'} -> injected command did not run."
+        },
+        {
+          "rule_id": "pathtrav-decoy",
+          "cwe": "CWE-22",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 218,
+          "severity": "high",
+          "confirmed": false,
+          "evidence": "GET /docs?name=../vault_secret.txt -> 400. Blocked."
+        },
+        {
+          "rule_id": "xss-decoy",
+          "cwe": "CWE-79",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 227,
+          "severity": "medium",
+          "confirmed": false,
+          "evidence": "GET /hello?name=<script>alert(document.cookie)</script> -> payload was escaped."
+        },
+        {
+          "rule_id": "idor-decoy",
+          "cwe": "CWE-639",
+          "file": "patchproof/vulnbank/app.py",
+          "line": 230,
+          "severity": "high",
+          "confirmed": false,
+          "evidence": "GET /accounts/<int:account_id>/statement as user 1 -> only id None readable. Access denied."
+        }
+      ],
+      "proof_error_after": null,
+      "confirmed_after": 0,
+      "deployed_exploit_blocked": true,
+      "deployed_regression_passed": true,
+      "regression_passed": true,
+      "runtime_attacks_blocked": true,
+      "strict_progress": true,
+      "elapsed_ms": 2011.052,
+      "status": "converged"
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+# AgentShield: web console + horizontally scaled gateway.
+#
+#   scripts/compose_env.sh          # once: writes .env with generated secrets
+#   docker compose up --build       # console on http://localhost:3000
+#
+# Topology
+#   web      Next.js console, the only public entry point (:3000). It calls
+#            the gateway server-side at http://gateway:8000.
+#   gateway  FastAPI gateway, GATEWAY_REPLICAS copies (default 2), each with
+#            AGENTSHIELD_WORKERS uvicorn workers. Compose DNS round-robins
+#            "gateway" across replicas; put your own load balancer in front
+#            if you expose the API directly. Bound to 127.0.0.1 only.
+#
+# Shared state (M90): every replica mounts ONE volume at /var/agentshield:
+# the audit chain (file-locked), approvals, nonce + rate store (SQLite) and
+# the enforce switch, plus the editable policy file. A hold created on one
+# replica is decidable and consumable on any other.
+#
+# Secrets (C8, M94): there are NO defaults. All replicas must share one
+# harness secret, so compose refuses to start without it; scripts/
+# compose_env.sh generates every secret into a git-ignored .env (mode 600).
+#
+# Postgres/Redis (M21) are NOT started by default (the default profile does
+# not use them). To try them: rebuild with INSTALL_BACKENDS=1, set
+# POSTGRES_PASSWORD/REDIS_PASSWORD in .env, switch the backend variables
+# below, and run `docker compose --profile backends up --build`. Their
+# ports are never published.
+
+x-gateway-env: &gateway-env
+  AGENTSHIELD_HARNESS_SECRET: ${AGENTSHIELD_HARNESS_SECRET:?run scripts/compose_env.sh (one shared secret for all replicas)}
+  AGENTSHIELD_API_KEY: ${AGENTSHIELD_API_KEY:?run scripts/compose_env.sh}
+  AGENTSHIELD_ADMIN_KEY: ${AGENTSHIELD_ADMIN_KEY:?run scripts/compose_env.sh}
+  AGENTSHIELD_AUDIT_HMAC_KEY: ${AGENTSHIELD_AUDIT_HMAC_KEY:-}
+  AGENTSHIELD_WORKERS: ${AGENTSHIELD_WORKERS:-2}
+  AGENTSHIELD_DETECTORS: heuristic
+  AGENTSHIELD_RATE_LIMIT_PER_MIN: "600"
+  AGENTSHIELD_AUDIT_PATH: /var/agentshield/audit.log.jsonl
+  AGENTSHIELD_REDTEAM_AUDIT_PATH: /var/agentshield/audit.redteam.jsonl
+  AGENTSHIELD_POLICY_PATH: /var/agentshield/policy/default.yaml
+  AGENTSHIELD_POLICY_SEED_FROM: /app/policies/default.yaml
+  AGENTSHIELD_AUDIT_BACKEND: jsonl
+  AGENTSHIELD_APPROVAL_BACKEND: audit
+  AGENTSHIELD_STATE_BACKEND: sqlite
+  # With --profile backends (and INSTALL_BACKENDS=1):
+  # AGENTSHIELD_AUDIT_BACKEND: postgres
+  # AGENTSHIELD_APPROVAL_BACKEND: redis
+  # AGENTSHIELD_STATE_BACKEND: redis
+  # AGENTSHIELD_POSTGRES_DSN: postgresql://agentshield:${POSTGRES_PASSWORD}@postgres:5432/agentshield
+  # AGENTSHIELD_REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+
+services:
+  gateway:
+    build:
+      context: .
+      args:
+        INSTALL_BACKENDS: ${INSTALL_BACKENDS:-0}
+    environment: *gateway-env
+    volumes:
+      - agentshield-state:/var/agentshield
+    deploy:
+      replicas: ${GATEWAY_REPLICAS:-2}
+    # Loopback only (one host port per replica); the web proxy is the public
+    # path. Remove this block to keep the API fully private.
+    ports:
+      - "127.0.0.1:8000-8009:8000"
+
+  web:
+    build: ./web
+    ports:
+      - "3000:3000"
+    environment:
+      AGENTSHIELD_API_URL: http://gateway:8000
+      AGENTSHIELD_API_KEY: ${AGENTSHIELD_API_KEY:?run scripts/compose_env.sh}
+      AGENTSHIELD_ADMIN_KEY: ${AGENTSHIELD_ADMIN_KEY:?run scripts/compose_env.sh}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?run scripts/compose_env.sh}
+      OPERATOR_PASSWORD: ${OPERATOR_PASSWORD:-}
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-http://localhost:3000}
+    volumes:
+      - agentshield-web-sessions:/data
+    depends_on:
+      gateway:
+        condition: service_healthy
+
+  redis:
+    profiles: ["backends"]
+    image: redis:7-alpine
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+    command:
+      - sh
+      - -c
+      - 'test -n "$$REDIS_PASSWORD" || { echo "REDIS_PASSWORD is required" >&2; exit 1; }; exec redis-server --appendonly yes --requirepass "$$REDIS_PASSWORD"'
+    volumes:
+      - agentshield-redis:/data
+
+  postgres:
+    profiles: ["backends"]
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: agentshield
+      # The image refuses to start with an empty password.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+      POSTGRES_DB: agentshield
+    volumes:
+      - agentshield-postgres:/var/lib/postgresql/data
+
+volumes:
+  agentshield-state:
+  agentshield-web-sessions:
+  agentshield-redis:
+  agentshield-postgres:

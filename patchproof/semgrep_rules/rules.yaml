@@ -1,0 +1,107 @@
+rules:
+  - id: patchproof-sqli
+    languages: [python]
+    severity: ERROR
+    message: "SQL built from user input (CWE-89)"
+    metadata: {cwe: "CWE-89", rule_id: "sqli"}
+    patterns:
+      - pattern-either:
+          - pattern: $CUR.execute("..." % ...)
+          - pattern: $CUR.execute("..." + ...)
+          - pattern: $CUR.execute(f"...")
+          - patterns:
+              - pattern: $CUR.execute($Q)
+              - pattern-inside: |
+                  $Q = "..." % ...
+                  ...
+          - patterns:
+              - pattern: $CUR.execute($Q)
+              - pattern-inside: |
+                  $Q = ("..." % ...)
+                  ...
+
+  - id: patchproof-cmdi
+    languages: [python]
+    severity: ERROR
+    message: "User input flows into a shell command (CWE-78)"
+    metadata: {cwe: "CWE-78", rule_id: "cmdi"}
+    patterns:
+      - pattern-either:
+          - pattern: os.popen("..." + ...)
+          - pattern: os.system("..." + ...)
+          - pattern: os.popen(f"...")
+          - pattern: os.system(f"...")
+
+  - id: patchproof-pathtraversal
+    languages: [python]
+    severity: ERROR
+    message: "User input used to build a filesystem path (CWE-22)"
+    metadata: {cwe: "CWE-22", rule_id: "pathtrav"}
+    patterns:
+      - pattern-either:
+          - pattern: open("..." + ...)
+          - pattern: open(f"...")
+          - pattern: open($A + $B)
+          - pattern: open($A + $B + $C)
+
+  - id: patchproof-pickle
+    languages: [python]
+    severity: ERROR
+    message: "Untrusted input passed to pickle (CWE-502)"
+    metadata: {cwe: "CWE-502", rule_id: "pickle"}
+    patterns:
+      - pattern-either:
+          - pattern: pickle.loads(...)
+          - pattern: pickle.load(...)
+
+  - id: patchproof-hardcoded-secret
+    languages: [python]
+    severity: WARNING
+    message: "Hardcoded credential used for authentication (CWE-798)"
+    metadata: {cwe: "CWE-798", rule_id: "secret"}
+    patterns:
+      - pattern-either:
+          - pattern: $VAR = "$VAL"
+          - pattern: "$VAR: $T = \"$VAL\""
+      - metavariable-regex:
+          metavariable: $VAR
+          regex: (?i).*(api[_-]?key|secret|token|password|passwd|private[_-]?key)$
+      # An empty default (e.g. a form field `password: str = ""`) is not a credential.
+      - metavariable-regex:
+          metavariable: $VAL
+          regex: .+
+
+  - id: patchproof-xss
+    languages: [python]
+    severity: ERROR
+    message: "Request input reflected into HTML without escaping (CWE-79)"
+    metadata: {cwe: "CWE-79", rule_id: "xss"}
+    patterns:
+      - pattern-inside: |
+          @$APP.$METHOD(...)
+          def $F(...):
+              ...
+      - pattern-either:
+          - pattern: return $S % $X
+          - pattern: return $S + $X
+      - metavariable-regex:
+          metavariable: $S
+          regex: ^["']\s*<
+
+  - id: patchproof-idor
+    languages: [python]
+    severity: ERROR
+    message: "Object fetched by a client-supplied id with no ownership check (CWE-639)"
+    metadata: {cwe: "CWE-639", rule_id: "idor"}
+    patterns:
+      - pattern-inside: |
+          @$APP.$METHOD("$PATH")
+          def $F(..., $ID: int, ...):
+              ...
+      - metavariable-regex:
+          metavariable: $PATH
+          regex: .*<int:\w+>.*
+      - pattern: $C.execute("$SQL", ($ID,))
+      - metavariable-regex:
+          metavariable: $SQL
+          regex: (?i)^select\b.*\bwhere\s+id\s*=\s*\?

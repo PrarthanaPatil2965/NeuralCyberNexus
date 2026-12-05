@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "fixtures": {
+    "vulnbank": {
+      "dir": "vulnbank",
+      "files": {
+        "app.py": "83c3c64c1d189ec239fee329999d9a829e55ce81aff28e613f17e4a3ef846f3c"
+      }
+    },
+    "shopapi": {
+      "dir": "shopapi",
+      "files": {
+        "app.py": "9c190beaa9535e7194befacf957670f7254c80c9d306263414ea4e70d08ac8a3"
+      }
+    }
+  }
+}
