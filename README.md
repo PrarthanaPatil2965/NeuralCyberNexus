@@ -64,6 +64,55 @@ changes, prize / lottery messages and "digital arrest" calls.
 - **Public, no login.** `/` opens `/analyze`. A server proxy adds the per-IP
   rate limit and the 12,000-character cap.
 
+## Signed-in workspace
+
+Sign in at `/login`. `ADMIN_PASSWORD` gives an admin session and the
+optional `OPERATOR_PASSWORD` a read-only operator session. Signing out
+returns you to the public analyzer (`/analyze`).
+
+| Sidebar | Page | What it is for |
+| --- | --- | --- |
+| Analyze | **Phishing & Link Risk Analyzer** | The same analyzer, inside the console |
+| Analyze | **Protect AI agents** (Document Lab) | Upload a document; see the hidden instructions in it and every action an AI agent is stopped from taking |
+| Monitor | **Activity Monitor** | Live decision trail: filter by decision or source, search, inspect a record, send a manual check |
+| Monitor | **Analytics** | Decision volume, enforcement mix, detector performance, top tools, over 1H / 24H / 7D / 30D / all |
+| Monitor | **Threat Intelligence** | Detector findings grouped by inferred category and severity, with a finding inspector |
+
+- **Linked records.** "Open this record" links on Analytics and Threat
+  Intelligence open Activity Monitor with that record selected
+  (`/workspace/activity?call=<id>`).
+- **Navigation.** On desktop the ☰ button hides or shows the sidebar and the
+  panel button collapses it to icons. On phones ☰ opens the menu drawer.
+
+### Document Lab: files and personal data
+
+- **Accepted files**, up to 2 MB:
+  - PDF;
+  - Word `.docx`, including headers, footers, footnotes and comments
+    (where hidden instructions are often placed; legacy `.doc` is not
+    supported);
+  - images `.png` / `.jpg`, read by Tesseract OCR (installed in the Docker
+    image, English + Hindi; capped at 25 megapixels);
+  - plain-text formats (`.txt`, `.md`, `.html`, `.eml`, `.csv`, `.json`, …).
+- **PII masking** ([agentshield/pii.py](agentshield/pii.py), offline and
+  deterministic).
+  - **What is masked:** Aadhaar, PAN, GSTIN, card numbers (Luhn-checked),
+    bank account, IFSC, UPI ID, email, phone, passport, voter ID and date
+    of birth.
+  - **How:** each becomes a placeholder such as `«AADHAAR ••••0123»` (the
+    last four digits stay for numbers).
+  - **When:** *before* the text is shown, sent to any detector (which may
+    be a hosted LLM) or written to the audit log.
+  - **What stays visible:** only the address or account a malicious
+    document tries to send data or money to, because it is evidence of the
+    attack. An address that is not clearly the attacker's is masked.
+  - **Where else:** the audit log masks the `context` of *every* call, not
+    only Document Lab uploads.
+  - **On screen:** each result shows a banner such as "7 personal details
+    masked", with counts by type.
+- **Nothing is stored.** The uploaded file is never kept; only its SHA-256
+  is.
+
 ## How it decides (transparent, deterministic, offline by default)
 
 [agentshield/phishing.py](agentshield/phishing.py) is a rule engine.
@@ -122,7 +171,12 @@ cp .env.example .env            # set AGENTSHIELD_API_KEY (any long random strin
 cd web && cp .env.example .env.local && npm install && npm run dev
 # open http://localhost:3000  → /analyze (no login)
 WEB_URL=http://localhost:3000 scripts/smoke.sh
+python -m pytest -q tests/test_doclab.py   # Document Lab: masking, .docx, OCR, uploads
 ```
+
+Image uploads need the `tesseract` binary on `PATH`. The Docker image
+installs it. Without it, image uploads return a clear "OCR is not installed"
+error and every other file type still works.
 
 Docs:
 
@@ -136,22 +190,9 @@ Docs:
 
 # Protect AI agents (AgentShield core)
 
-The signed-in console (`/login`) also contains **Document Lab**. It finds
-instructions hidden in untrusted documents and decides every action an AI
-agent tries to take because of them.
-
-- **Accepted files:** PDF, Word (`.docx`, including headers, footers and
-  comments), images (`.png` / `.jpg`, read by Tesseract OCR in the Docker
-  image) and plain-text formats, up to 2 MB.
-- **PII masking** (`agentshield/pii.py`, offline and deterministic):
-  Aadhaar, PAN, GSTIN, card (Luhn-checked), bank account, IFSC, UPI, email,
-  phone, passport, voter ID and date of birth are replaced with placeholders
-  such as `«AADHAAR ••••0123»` *before* the text is shown, sent to any
-  detector or written to the audit log. The only values left visible are
-  the destinations a malicious document tries to send data or money to,
-  because they are evidence of the attack. The audit log masks the
-  `context` of every call, not just Document Lab. Uploaded files are never
-  stored: only their SHA-256 is kept.
+The signed-in console's **Protect AI agents** page (Document Lab, see
+[Signed-in workspace](#signed-in-workspace)) runs uploaded documents through
+this engine.
 
 AgentShield is a policy enforcement point between an AI agent and its tools.
 Every tool call is inspected *before it runs* and gets an explicit, logged
