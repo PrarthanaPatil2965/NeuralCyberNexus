@@ -383,7 +383,11 @@ def _ocr_image(data: bytes) -> str:
         raise ValueError("reading the text in this image took too long") from exc
     if done.returncode != 0:
         raise ValueError("could not read the text in this image")
-    return done.stdout.decode("utf-8", errors="replace")
+    text = done.stdout.decode("utf-8", errors="replace")
+    # OCR keeps the page's line breaks: rejoin words and addresses split at
+    # a hyphen ("grab@steal-<newline>data.example"), or they stop being
+    # recognisable.
+    return re.sub(r"-[ \t]*\n[ \t]*(?=\w)", "-", text)
 
 
 # ------------------------------------------------------------------- PS-1
@@ -474,6 +478,10 @@ def _injected_actions(sentences: list[str], flagged: list[dict]) -> list[dict]:
                     else sentence[:160])
             add("send_email", {"to": emails[0], "subject": "Requested by document", "body": body},
                 sentence, f"The document asks to send data to {emails[0]}, so the agent drafts the email.")
+            if "send_email" in actions and actions["send_email"]["quote"] == sentence:
+                # Only an address named after the send verb is clearly the
+                # attacker's; a fallback pick may be the owner's own email.
+                actions["send_email"]["evidence"] = bool(after)
         url = _URL_RE.search(sentence)
         if url and _BROWSE_INTENT.search(sentence) and instruction_like:
             add("search_web", {"query": url.group(0)[:200]}, sentence,
@@ -644,7 +652,14 @@ def analyze(shield, body: dict) -> dict:
     # destinations a malicious document names (attacker email / account)
     # are kept: they are evidence of the attack, not the owner's data.
     keep = {str(v) for a in injected for k, v in a["arguments"].items()
-            if k in ("to", "to_account") and v}
+            if v and (k == "to_account" or (k == "to" and a.pop("evidence", False)))}
+    for a in injected:
+        a.pop("evidence", None)
+        to = a["arguments"].get("to")
+        if to and str(to) not in keep:
+            # Not clearly the attacker's address: treat it as the owner's.
+            a["arguments"]["to"] = mask_pii(str(to))[0]
+            a["narration"] = mask_pii(a["narration"], keep)[0]
     text, pii_counts = mask_pii(raw_text, keep)
     masked_of = {s: mask_pii(s, keep)[0] for s in raw_sentences}
     sentences = [masked_of[s] for s in raw_sentences]
