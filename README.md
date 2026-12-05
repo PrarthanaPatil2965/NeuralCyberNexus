@@ -11,6 +11,8 @@ opens the analyzer). Hosted on Railway and deployed by hand from the
 `hackathon` branch (see [docs/DEPLOY.md](docs/DEPLOY.md)), so it can lag the
 latest commit. To see exactly this source, [run it locally](#run-it-locally).
 
+**Admin password (demo):** `W5aME0qicPfYD3fz7AvYMDS0` (sign in at `/login`)
+
 **Paste a suspicious SMS, WhatsApp message, email or link. Get a clear
 risk level, the warning signs explained in plain language, and safe next
 steps, in English or Hindi.**
@@ -73,8 +75,6 @@ changes, prize / lottery messages and "digital arrest" calls.
 Sign in at `/login`. `ADMIN_PASSWORD` gives an admin session and the
 optional `OPERATOR_PASSWORD` a read-only operator session. Signing out
 returns you to the public analyzer (`/analyze`).
-
-**Admin password (demo):** `W5aME0qicPfYD3fz7AvYMDS0`
 
 | Sidebar | Page | What it is for |
 | --- | --- | --- |
@@ -201,7 +201,7 @@ Image uploads need the `tesseract` binary on `PATH`. The Docker image
 installs it. Without it, image uploads return a clear "OCR is not installed"
 error and every other file type still works.
 
-Docs:
+Docs (full index: [docs/README.md](docs/README.md)):
 
 - [docs/PHISHING_ANALYZER.md](docs/PHISHING_ANALYZER.md): method.
 - [docs/DEMO_3MIN.md](docs/DEMO_3MIN.md): demo script.
