@@ -244,6 +244,12 @@ EXPLAIN: dict[str, dict[str, str]] = {
         "simple": "An unusual website ending ({tld}).",
         "simple_hi": "असामान्य वेबसाइट एंडिंग ({tld})।",
     },
+    "known_phishing_url": {
+        "en": "This link is on the public {feed} list of known phishing or malware links (snapshot from {date}). Do not open it.",
+        "hi": "यह लिंक ज्ञात फ़िशिंग या मैलवेयर लिंक की सार्वजनिक {feed} सूची में है ({date} की सूची)। इसे न खोलें।",
+        "simple": "This link is already reported as a scam. Do not open it.",
+        "simple_hi": "यह लिंक पहले से धोखाधड़ी के रूप में दर्ज है। इसे न खोलें।",
+    },
     "tunnel_host": {
         "en": "The link goes through a tunnel or dynamic-DNS service ({host}) that points at someone's own computer. Real banks and companies never send these links.",
         "hi": "यह लिंक एक टनल या डायनेमिक-DNS सेवा ({host}) से होकर किसी के अपने कंप्यूटर तक जाता है। असली बैंक या कंपनियाँ ऐसे लिंक कभी नहीं भेजतीं।",

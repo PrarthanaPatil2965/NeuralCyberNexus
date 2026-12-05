@@ -153,6 +153,40 @@ URL_RULE_SAMPLES = {
 }
 
 
+@pytest.fixture
+def fake_feed(tmp_path, monkeypatch):
+    (tmp_path / "TestFeed.txt").write_text(
+        "# source=TestFeed fetched=2026-12-01\n"
+        "https://evil-kit.example-phish.com/login\n"
+        "https://github.com/someone/malware/raw/main/a.exe\n", encoding="utf-8")
+    monkeypatch.setattr(ph, "FEEDS_DIR", tmp_path)
+    ph._threat_feeds.cache_clear()
+    yield
+    ph._threat_feeds.cache_clear()
+
+
+def test_known_feed_url_is_a_hard_stop_with_the_feed_date(fake_feed):
+    result = run(url="https://evil-kit.example-phish.com/login/")
+    finding = next(f for f in result["findings"] if f["key"] == "known_phishing_url")
+    assert result["hard_stop"] and result["risk_score"] >= 55
+    assert "TestFeed" in finding["reason"] and "2026-12-01" in finding["reason"]
+
+
+def test_feed_host_matches_only_off_shared_platforms(fake_feed):
+    assert "known_phishing_url" in keys(run(url="https://evil-kit.example-phish.com/other"))
+    assert "known_phishing_url" not in keys(run(url="https://github.com/torvalds/linux"))
+    assert "known_phishing_url" in keys(run(url="https://github.com/someone/malware/raw/main/a.exe"))
+
+
+def test_missing_feed_folder_means_no_feed_findings(tmp_path, monkeypatch):
+    monkeypatch.setattr(ph, "FEEDS_DIR", tmp_path / "absent")
+    ph._threat_feeds.cache_clear()
+    try:
+        assert "known_phishing_url" not in keys(run(url="https://evil-kit.example-phish.com/login"))
+    finally:
+        ph._threat_feeds.cache_clear()
+
+
 def test_random_tunnel_login_url_is_high():
     assert run(url="https://a1b2c3.ngrok-free.app/login")["risk_score"] >= 50
 

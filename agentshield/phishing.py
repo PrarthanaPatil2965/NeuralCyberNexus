@@ -20,6 +20,7 @@ Scoring is deterministic and offline by default:
 from __future__ import annotations
 
 import concurrent.futures as _futures
+import functools
 import http.client
 import ipaddress
 import json
@@ -51,6 +52,7 @@ HARD_STOP_KEYS = frozenset({
     "homoglyph_domain",
     "embedded_credentials",
     "display_domain_mismatch",
+    "known_phishing_url",
 })
 NEW_DOMAIN_DAYS = 30
 RDAP_MAX_BYTES = 256 * 1024
@@ -767,6 +769,69 @@ def _scan_email_headers(text: str, findings: list[dict[str, object]]) -> None:
         )
 
 
+# Offline threat feeds: snapshots written by
+# scripts/fetch_public_phishing_data.py --feeds, read once per process. No
+# network at request time. File format: "# source=<name> fetched=<YYYY-MM-DD>"
+# then one URL per line.
+FEEDS_DIR = Path(__file__).resolve().parent / "data" / "feeds"
+# Feeds list malware/phish files on shared platforms too; a host-level match
+# there would flag every Drive or GitHub link, so only exact URLs count.
+_SHARED_PLATFORMS = frozenset({
+    "github.com", "githubusercontent.com", "gitlab.com", "bitbucket.org", "google.com",
+    "googleusercontent.com", "googleapis.com", "dropbox.com", "dropboxusercontent.com",
+    "discord.com", "discordapp.com", "discordapp.net", "mediafire.com", "live.com", "1drv.ms",
+    "sharepoint.com", "microsoft.com", "windows.net", "amazonaws.com", "cloudfront.net",
+    "azureedge.net", "wetransfer.com", "telegram.org", "t.me", "whatsapp.com",
+})
+
+
+def _feed_key(url: str) -> str:
+    return url.strip().casefold().rstrip("/")
+
+
+@functools.lru_cache(maxsize=1)
+def _threat_feeds() -> tuple[dict[str, dict[str, str]], dict[str, dict[str, str]]]:
+    """(exact URL -> feed meta, host -> feed meta) from every snapshot file."""
+    urls: dict[str, dict[str, str]] = {}
+    hosts: dict[str, dict[str, str]] = {}
+    for path in sorted(FEEDS_DIR.glob("*.txt")):
+        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+        meta = {"source": path.stem, "fetched": "unknown date"}
+        if lines and lines[0].startswith("#"):
+            meta.update(dict(part.split("=", 1) for part in lines[0][1:].split() if "=" in part))
+        for line in lines:
+            if not line.strip() or line.startswith("#"):
+                continue
+            urls.setdefault(_feed_key(line), meta)
+            try:
+                host = (urlsplit(line.strip()).hostname or "").lower()
+            except ValueError:
+                continue
+            if host:
+                hosts.setdefault(host, meta)
+    return urls, hosts
+
+
+def threat_feed_info() -> list[dict[str, object]]:
+    """Loaded feeds with their snapshot dates, for the result and /health."""
+    urls, _ = _threat_feeds()
+    seen: dict[str, dict[str, object]] = {}
+    for meta in urls.values():
+        entry = seen.setdefault(meta["source"], {"source": meta["source"], "fetched": meta["fetched"], "urls": 0})
+        entry["urls"] = int(entry["urls"]) + 1  # type: ignore[call-overload]
+    return list(seen.values())
+
+
+def _feed_hit(normalized: str, host: str, registered: str) -> dict[str, str] | None:
+    urls, hosts = _threat_feeds()
+    hit = urls.get(_feed_key(normalized))
+    if hit:
+        return hit
+    shared = (registered in _SHARED_PLATFORMS or registered in _SHORTENERS or host in _FREE_HOSTING
+              or _official_brand(host) is not None)
+    return None if shared else hosts.get(host)
+
+
 def _url_findings(
     raw: str,
     *,
@@ -812,6 +877,9 @@ def _url_findings(
             phrase=raw, source=source, start=start, end=end, values=values,
         )
 
+    feed = _feed_hit(normalized, host, registered)
+    if feed:
+        flag("known_phishing_url", "threat_feed", 60, feed=feed["source"], date=feed["fetched"])
     if scheme == "http":
         flag("insecure_http", "transport", 12)
     if has_credentials:

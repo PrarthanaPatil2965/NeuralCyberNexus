@@ -25,3 +25,7 @@ audit.log.jsonl.*
 
 # Public phishing corpora (licensed separately; fetched by scripts/fetch_public_phishing_data.py)
 agentshield/data/eval/public/
+
+# Threat-feed snapshots (scripts/fetch_public_phishing_data.py --feeds). OpenPhish
+# is fetched at build time under its own terms and never committed.
+agentshield/data/feeds/OpenPhish.txt

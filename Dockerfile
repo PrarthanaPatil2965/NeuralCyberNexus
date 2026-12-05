@@ -25,6 +25,10 @@ COPY . .
 # time, so the image stamps its own provenance here (CI passes GITHUB_SHA;
 # Render can pass RENDER_GIT_COMMIT as a build arg; pass PYTEST_COUNT to
 # record the suite count instead of "not recorded").
+# Offline threat-feed snapshot for the analyzer's known_phishing_url check
+# (OpenPhish; never committed). Requests stay offline; a failed fetch only
+# leaves the check empty.
+RUN python scripts/fetch_public_phishing_data.py --feeds || echo "threat feeds: fetch failed, check disabled"
 ARG BUILD_COMMIT=""
 ARG RENDER_GIT_COMMIT=""
 ARG GITHUB_SHA=""

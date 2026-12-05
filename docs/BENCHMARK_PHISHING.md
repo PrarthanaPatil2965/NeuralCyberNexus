@@ -173,6 +173,30 @@ with every snapshot.
   signals (for example reputation feeds) evaluated on a *separate* snapshot,
   not tuning on this one.
 
+### OpenPhish time split: rules vs rules + offline feed (run 2026-12-05)
+
+After adding tunnel hosts, the random-subdomain signal and the offline
+`known_phishing_url` lookup. Rerun with
+`python scripts/evaluate_openphish_timesplit.py`.
+
+- **Feed cache:** the 28 OpenPhish snapshots before the test snapshot (14
+  days of its public GitHub history, 8,284 unique URLs).
+- **Test set:** the newest snapshot (2026-12-05 12:00 UTC, 300 URLs). All
+  300 were absent from the cache, so a feed hit can only come from a host
+  reported earlier, never from the test URL itself.
+- **Mode:** URL only, offline, never visited. Phishing only, so no
+  precision or false-positive rate.
+
+| Test set | Rules only | Rules + feed (older snapshots) |
+| --- | --- | --- |
+| Newest snapshot, 300 new URLs | 1/300 (0.3%) | 6/300 (2.0%) |
+
+The rules-only number is on a different snapshot from the 2/300 above, so
+it is not a regression; both say the same thing: a bare phishing URL with
+no message around it is usually not caught. The feed adds a few hits on
+hosts reported before. In production the feed is a build-time OpenPhish
+snapshot, so it catches URLs that are already reported, not new ones.
+
 ### UCI SMS Spam Collection: not evaluated (2026-12-05)
 
 The download failed: `archive.ics.uci.edu` presented an expired TLS

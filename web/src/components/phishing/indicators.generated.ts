@@ -419,6 +419,16 @@ export const INDICATOR_SET: {
       "detailHi": "डोमेन .xyz पर खत्म होता है, जो सस्ता है और अक्सर अस्थायी ठगी वाली साइटों में इस्तेमाल होता है। सिर्फ़ इससे ठगी साबित नहीं होती।"
     },
     {
+      "key": "known_phishing_url",
+      "group": "link",
+      "points": 60,
+      "hardStop": true,
+      "title": "This link is already reported as a scam. Do not open it.",
+      "titleHi": "यह लिंक पहले से धोखाधड़ी के रूप में दर्ज है। इसे न खोलें।",
+      "detail": "This link is on the public {feed} list of known phishing or malware links (snapshot from {date}). Do not open it.",
+      "detailHi": "यह लिंक ज्ञात फ़िशिंग या मैलवेयर लिंक की सार्वजनिक {feed} सूची में है ({date} की सूची)। इसे न खोलें।"
+    },
+    {
       "key": "tunnel_host",
       "group": "link",
       "points": 24,
