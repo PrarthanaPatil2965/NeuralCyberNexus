@@ -611,25 +611,70 @@ def _is_negated(text: str, start: int, end: int) -> bool:
     )
 
 
+# Obfuscation undone before the message rules run: "O T P", "s.h.a.r.e",
+# "K-Y-C", "sh4re", "0TP", zero-width characters.
+_ZERO_WIDTH = frozenset("​⁠﻿­")
+_SPACED_LETTERS_RE = re.compile(r"(?<![A-Za-z0-9])[A-Za-z](?:[ .\-_*][A-Za-z](?![A-Za-z0-9])){2,}")
+_LEET_TOKEN_RE = re.compile(r"[A-Za-z0-9@$]+")
+# shortcut: 1 maps to "i" only ("c1ick" stays unmatched); add an "l" pass if real samples need it.
+_LEET_MAP = {"0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "@": "a", "$": "s"}
+_UNIT_TOKEN_RE = re.compile(r"(?i)\d+(?:am|pm|st|nd|rd|th|k|kg|gb|mb|hrs?|mins?|x)")
+
+
+def _normalize(text: str) -> tuple[str, list[int]]:
+    """Return (normalized text, index map): map[i] is the original offset of
+    normalized character i, so rule matches still highlight the original."""
+    chars = list(text)
+    keep = [True] * len(text)
+    for i, ch in enumerate(text):
+        # ZWNJ/ZWJ are part of Indic spelling; drop them only next to ASCII.
+        if ch in _ZERO_WIDTH or (ch in "‌‍" and i and text[i - 1].isascii()):
+            keep[i] = False
+    # Links and email addresses are analyzed from the original; never rewrite them.
+    protected = {i for rx in (_LINK_RE, _EMAIL_RE) for m in rx.finditer(text) for i in range(m.start(), m.end())}
+    for match in _SPACED_LETTERS_RE.finditer(text):
+        if protected.intersection(range(match.start(), match.end())):
+            continue
+        for i in range(match.start(), match.end()):
+            if not text[i].isalpha():
+                keep[i] = False
+    for match in _LEET_TOKEN_RE.finditer(text):
+        token = match.group(0)
+        if protected.intersection(range(match.start(), match.end())):
+            continue
+        letters = sum(ch.isalpha() for ch in token)
+        if (letters < 2 or not any(ch in _LEET_MAP for ch in token) or re.search(r"\d\d", token)
+                or _UNIT_TOKEN_RE.fullmatch(token) or ("@" in token and _UPI_ID_RE.search(token))):
+            continue
+        for j, ch in enumerate(token):
+            neighbours = token[max(0, j - 1) : j] + token[j + 1 : j + 2]
+            if ch in _LEET_MAP and any(n.isalpha() for n in neighbours):
+                chars[match.start() + j] = _LEET_MAP[ch]
+    index = [i for i in range(len(text)) if keep[i]]
+    return "".join(chars[i] for i in index), index
+
+
 def _scan_message(text: str) -> list[dict[str, object]]:
     findings: list[dict[str, object]] = []
+    norm, index = _normalize(text)
     for rule in _MESSAGE_RULES:
-        for match in rule.pattern.finditer(text):
-            start, end = match.span()
-            phrase = match.group(0).strip()
-            if not phrase:
+        for match in rule.pattern.finditer(norm):
+            if not match.group(0).strip():
                 continue
-            if rule.key in {"credential_request", "upi_collect"} and _is_negated(text, start, end):
+            # Checks run on the normalized text; offsets and phrase come from the original.
+            n_start, n_end = match.start(), match.start() + len(match.group(0).rstrip())
+            if rule.key in {"credential_request", "upi_collect"} and _is_negated(norm, n_start, n_end):
                 continue
-            if rule.key == "credential_request" and _DELIVERY_OTP_RE.search(_sentence_around(text, start, end)):
+            if rule.key == "credential_request" and _DELIVERY_OTP_RE.search(_sentence_around(norm, n_start, n_end)):
                 continue
-            if rule.key == "financial_request" and _RECEIPT_RE.search(_sentence_around(text, start, end)):
+            if rule.key == "financial_request" and _RECEIPT_RE.search(_sentence_around(norm, n_start, n_end)):
                 continue
-            if rule.key == "secrecy_request" and _CODE_WORD_RE.search(_sentence_around(text, start, end)):
+            if rule.key == "secrecy_request" and _CODE_WORD_RE.search(_sentence_around(norm, n_start, n_end)):
                 continue
+            start, end = index[n_start], index[n_end - 1] + 1
             _add_finding(
                 findings, key=rule.key, category=rule.category, points=rule.points,
-                phrase=phrase, source="message", start=start, end=start + len(match.group(0).rstrip()),
+                phrase=text[start:end].strip(), source="message", start=start, end=end,
             )
 
     for match in _UPI_ID_RE.finditer(text):

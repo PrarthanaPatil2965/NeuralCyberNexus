@@ -255,6 +255,33 @@ def test_official_electricity_bill_stays_low():
     assert result["risk_level"] == "low"
 
 
+def test_obfuscated_credential_request_is_flagged_and_highlights_the_original():
+    message = ("Dear customer, kindly s.h.a.r.e the O T P received on your phone "
+               "to complete refund.")
+    result = run(message)
+    assert result["risk_score"] >= 55
+    finding = next(f for f in result["findings"] if f["key"] == "credential_request")
+    match = finding["matches"][0]
+    assert message[match["start"]:match["end"]] == match["phrase"] == "s.h.a.r.e the O T P"
+
+
+@pytest.mark.parametrize("message", [
+    "Send your 0TP now",
+    "sh4re y0ur p@ssw0rd to v3rify",
+    "Share O​T​P now",
+])
+def test_leetspeak_and_zero_width_are_undone(message):
+    assert "credential_request" in keys(run(message))
+
+
+def test_normalization_leaves_numbers_amounts_urls_and_upi_ids_alone():
+    text = "Meeting at 10am, pay Rs 1,240 by 5pm. Call 9876543210. Pay rahul@ybl or https://a1b2.example.com/x3"
+    norm, index = ph._normalize(text)
+    for token in ("10am", "1,240", "5pm", "9876543210", "rahul@ybl", "https://a1b2.example.com/x3"):
+        assert token in norm
+    assert len(index) == len(norm)
+
+
 def test_hindi_bare_send_verb_is_not_a_financial_request():
     assert "financial_request" not in keys(run("कृपया यह फ़ाइल भेजें।"))
     assert "financial_request" in keys(run("कृपया ₹500 भेजें।"))
