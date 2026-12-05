@@ -460,7 +460,7 @@ def _enable_llm(monkeypatch, reply):
 
 def test_llm_layer_adds_a_labelled_finding(monkeypatch):
     _enable_llm(monkeypatch, '{"score": 0.9, "reasons": ["impersonates a bank"]}')
-    result = run("Hello, please check the attached note.")
+    result = run("Hello, please check the attached note.", llm_consent=True)
     assert result["engine"] == "rules+llm"
     assert "llm_semantic" in keys(result)
     assert result["llm"]["score"] == 0.9
@@ -469,7 +469,7 @@ def test_llm_layer_adds_a_labelled_finding(monkeypatch):
 def test_llm_layer_never_lowers_the_rule_score(monkeypatch):
     baseline = run(HIGH_MESSAGES[0])["risk_score"]
     _enable_llm(monkeypatch, '{"score": 0.0, "reasons": ["looks fine"]}')
-    result = run(HIGH_MESSAGES[0])
+    result = run(HIGH_MESSAGES[0], llm_consent=True)
     assert result["engine"] == "rules+llm"
     assert result["risk_score"] == baseline
     assert "llm_semantic" not in keys(result)
@@ -482,7 +482,7 @@ def test_llm_layer_never_lowers_the_rule_score(monkeypatch):
 ])
 def test_llm_failures_fall_back_to_rules(monkeypatch, reply):
     _enable_llm(monkeypatch, reply)
-    result = run(HIGH_MESSAGES[0])
+    result = run(HIGH_MESSAGES[0], llm_consent=True)
     assert result["engine"] == "rules"
     assert "llm_semantic" not in keys(result)
 

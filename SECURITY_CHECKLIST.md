@@ -1,5 +1,12 @@
 # Security checklist — AgentShield console + proxy
 
+<!-- ps01-supporting-context -->
+> **Supporting context, not the PS 01 submission.** This document describes the
+> wider AgentShield / PatchProof / SecureAI platform from the `main` branch.
+> Project names, repository links, branches, test counts, dates, metrics and
+> deployment status in it may be out of date, and much of it is not part of
+> the deployed PS 01 site. For PS 01 start at the [README](README.md).
+
 Tick what this audit proved; the operator duties at the end stay with whoever
 hosts it. Machine-checked items name their evidence.
 

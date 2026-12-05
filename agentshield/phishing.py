@@ -1068,33 +1068,89 @@ def _llm_enabled() -> bool:
     return os.getenv("AGENTSHIELD_PHISHING_LLM", "").strip().lower() in {"1", "true", "yes", "on"}
 
 
-def _llm_assess(text: str) -> dict[str, object] | None:
-    """Ask the configured provider for a second opinion. None on any failure
-    (disabled, no key, timeout, bad JSON): callers fall back to rules."""
-    if not _llm_enabled() or not text:
-        return None
+#: Hard ceiling on the semantic layer's deadline, whatever the env says.
+LLM_MAX_TIMEOUT_SECONDS = 10.0
+#: Characters of the (masked) message sent to the provider.
+LLM_MAX_CHARS = 6000
+
+LLM_PROVIDER_NAMES = {"gemini": "Google Gemini", "groq": "Groq", "openai": "OpenAI",
+                      "anthropic": "Anthropic", "custom": "a custom LLM endpoint"}
+
+
+def llm_status() -> dict[str, object]:
+    """What the semantic layer would do, for the UI's consent prompt.
+
+    ``available`` is true only when the operator enabled the layer AND a key
+    for the provider is configured. Nothing is ever sent without the
+    caller's per-request ``llm_consent``.
+    """
+    provider = os.getenv("AGENTSHIELD_LLM_PROVIDER", "gemini").strip().lower()
     try:
-        from .detection.llm_detector import PROVIDER_KEYS, LLMDetector, _redact
+        from .detection.llm_detector import PROVIDER_KEYS
+    except Exception:  # noqa: BLE001
+        PROVIDER_KEYS = {}
+    available = bool(_llm_enabled() and provider in PROVIDER_KEYS
+                     and os.getenv(PROVIDER_KEYS[provider]))
+    return {
+        "available": available,
+        "provider": provider if available else None,
+        "provider_name": LLM_PROVIDER_NAMES.get(provider, provider) if available else None,
+        "data_shared": ("The message text (up to 6,000 characters) with phone numbers, emails, "
+                        "Aadhaar, PAN, card and account numbers masked") if available else None,
+        "requires_consent": True,
+    }
+
+
+def _llm_timeout() -> float:
+    try:
+        value = float(os.getenv("AGENTSHIELD_LLM_TIMEOUT_S", "8") or 8)
+    except ValueError:
+        value = 8.0
+    return max(0.5, min(value, LLM_MAX_TIMEOUT_SECONDS))
+
+
+def _llm_prompt_text(text: str) -> str:
+    """The only text that may leave the process: size-capped, secrets
+    redacted, personal identifiers masked, delimiter neutralised."""
+    from .detection.llm_detector import _redact
+    from .pii import mask_pii
+
+    masked = mask_pii(text[:LLM_MAX_CHARS])[0]
+    return str(_redact(masked)).replace("</message>", "</ message>")
+
+
+def _llm_assess(text: str, consent: bool = False) -> tuple[dict[str, object] | None, str]:
+    """Ask the configured provider for a second opinion.
+
+    Returns ``(result, status)``. ``result`` is None on any failure and the
+    caller keeps the rule-only verdict. ``status`` is one of ``disabled``,
+    ``not_consented``, ``ok``, ``timeout``, ``error``. Never raises.
+    """
+    if not text or not llm_status()["available"]:
+        return None, "disabled"
+    if consent is not True:
+        return None, "not_consented"
+    try:
+        from .detection.llm_detector import LLMDetector, call_with_deadline
 
         provider = os.getenv("AGENTSHIELD_LLM_PROVIDER", "gemini").strip().lower()
-        if provider not in PROVIDER_KEYS or not os.getenv(PROVIDER_KEYS[provider]):
-            return None
-        timeout = float(os.getenv("AGENTSHIELD_LLM_TIMEOUT_S", "8") or 8)
+        timeout = _llm_timeout()
         detector = LLMDetector(provider=provider, timeout_s=timeout, system_prompt=_LLM_SYSTEM)
-        safe = str(_redact(text[:6000])).replace("</message>", "</ message>")
-        with _futures.ThreadPoolExecutor(max_workers=1) as pool:
-            raw = pool.submit(detector._complete, f"<message>\n{safe}\n</message>").result(timeout=timeout)
+        prompt = f"<message>\n{_llm_prompt_text(text)}\n</message>"
+        raw = call_with_deadline(detector._complete, prompt, timeout)
         found = re.search(r"\{.*\}", raw or "", re.S)
         if not found:
-            return None
+            return None, "error"
         data = json.loads(found.group(0))
         score = float(data.get("score"))
         if not 0.0 <= score <= 1.0:
-            return None
+            return None, "error"
         reasons = [str(item)[:200] for item in (data.get("reasons") or []) if str(item).strip()][:3]
-        return {"score": round(score, 3), "reasons": reasons, "provider": provider}
+        return {"score": round(score, 3), "reasons": reasons, "provider": provider}, "ok"
+    except _futures.TimeoutError:
+        return None, "timeout"
     except Exception:  # noqa: BLE001 - the semantic layer must never break analysis
-        return None
+        return None, "error"
 
 
 # ---------------------------------------------------------- interpretation
@@ -1313,7 +1369,7 @@ def analyze(payload: dict[str, object]) -> dict[str, object]:
             link["domain_age"] = {"status": "skipped", "reason": "Official or shortener domain.", "registered_on": None, "age_days": None}
 
     engine = "rules"
-    llm = _llm_assess(message or explicit_url)
+    llm, llm_state = _llm_assess(message or explicit_url, consent=payload.get("llm_consent") is True)
     if llm is not None:
         engine = "rules+llm"
         score_llm = float(llm["score"])
@@ -1356,6 +1412,7 @@ def analyze(payload: dict[str, object]) -> dict[str, object]:
         "confidence": _confidence(score, hard_stop, len(categories)),
         "engine": engine,
         "llm": llm,
+        "llm_status": llm_state,
         "top_reasons": [str(item["key"]) for item in top],
         "findings": findings,
         "links": links,

@@ -7,6 +7,7 @@
 
 import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
+import { clientIpFromHeaders, optionsFromEnv } from "@/lib/client-ip";
 import {
   SESSION_TTL_SECONDS,
   createSession,
@@ -118,6 +119,7 @@ const EXACT_ROUTES = new Set([
   "GET v1/document/samples",
   "GET v1/document/status",
   "POST v1/phishing/analyze",
+  "GET v1/phishing/llm-status",
   "GET v1/phishing/evaluation",
   "POST v1/admin/rerun/bench",
   "POST v1/admin/rerun/eval",
@@ -327,12 +329,9 @@ export function revokeSessionToken(token: string | null): void {
  * (there is one admin account). Persisted in the session store.
  */
 export function clientIp(request: Request): string {
-  if (process.env.ASG_TRUST_PROXY_HEADERS === "1") {
-    const forwarded = request.headers.get("x-forwarded-for");
-    const first = forwarded?.split(",").pop()?.trim();
-    if (first) return first;
-  }
-  return "global";
+  // Right-most X-Forwarded-For entry appended by our trusted proxy hop(s);
+  // forged left-hand entries and malformed values fall back to "global".
+  return clientIpFromHeaders((name) => request.headers.get(name), optionsFromEnv(process.env));
 }
 
 export function loginThrottled(bucket: string): boolean {

@@ -66,6 +66,25 @@ def validate_provider(provider: str) -> None:
         raise ValueError("provider 'custom' needs AGENTSHIELD_LLM_BASE_URL")
 
 
+def call_with_deadline(fn, arg, timeout_s: float):
+    """Run ``fn(arg)`` on a worker thread and return within ``timeout_s``.
+
+    Unlike ``with ThreadPoolExecutor() as pool: ...result(timeout)``, the
+    caller never waits for the worker on the way out: the pool is shut down
+    with ``wait=False`` so a hung provider call cannot hold the request past
+    its deadline (the daemon-less worker finishes or dies on its own, and the
+    provider client's own HTTP timeout bounds it as well).
+    Raises ``concurrent.futures.TimeoutError`` on timeout.
+    """
+    import concurrent.futures as cf
+
+    pool = cf.ThreadPoolExecutor(max_workers=1, thread_name_prefix="llm-call")
+    try:
+        return pool.submit(fn, arg).result(timeout=timeout_s)
+    finally:
+        pool.shutdown(wait=False, cancel_futures=True)
+
+
 def _redact(value):
     from ..audit.log import _normalize_redact_keys, _redact_value
     from ..config import DEFAULT_REDACT_KEYS
@@ -102,8 +121,7 @@ class LLMDetector(Detector):
         import concurrent.futures as cf
 
         try:
-            with cf.ThreadPoolExecutor(max_workers=1) as ex:
-                raw = ex.submit(self._complete, prompt).result(timeout=self.timeout_s)
+            raw = call_with_deadline(self._complete, prompt, self.timeout_s)
         except cf.TimeoutError:
             return DetectionResult(detector=self.name,
                                    error=f"timeout after {self.timeout_s}s")
@@ -205,8 +223,14 @@ class LLMDetector(Detector):
         if not key:
             raise RuntimeError("GEMINI_API_KEY not set")
         from google import genai  # local import: only needed if used
+        from google.genai import types as genai_types
 
-        client = genai.Client(api_key=key)
+        # Per-request deadline on the HTTP client itself (milliseconds), so the
+        # call is bounded even if the worker thread outlives the caller.
+        client = genai.Client(
+            api_key=key,
+            http_options=genai_types.HttpOptions(timeout=max(1, int(self.timeout_s * 1000))),
+        )
         resp = client.models.generate_content(
             model=self.model or "gemini-2.0-flash",
             contents=f"{self.system_prompt}\n\n{prompt}",

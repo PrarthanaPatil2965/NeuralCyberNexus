@@ -738,6 +738,8 @@ export interface PhishingAnalysisResponse {
   confidence: "low" | "medium" | "high";
   engine: "rules" | "rules+llm";
   llm: { score: number; reasons: string[]; provider?: string } | null;
+  /** Optional LLM layer outcome: disabled, not_consented, ok, timeout, error. */
+  llm_status?: "disabled" | "not_consented" | "ok" | "timeout" | "error";
   top_reasons: string[];
   findings: PhishingFinding[];
   links: PhishingLinkAnalysis[];

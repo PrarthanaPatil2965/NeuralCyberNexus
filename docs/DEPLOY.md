@@ -7,9 +7,13 @@ AgentShield runs as **two services**:
 | `gateway` | FastAPI policy enforcement point. Private: only the web service and your agents call it. | [Dockerfile](../Dockerfile) |
 | `web` | Next.js site + operator console. Public; its server-side `/api` proxy is the only thing the browser talks to. | [web/Dockerfile](../web/Dockerfile) |
 
-**Status: NOT YET DEPLOYED.** No public URL exists for this repo. Everything
-below was verified locally only (see "What was verified" at the end). When a
-deployment exists, put its URL at the top of the README.
+**Status:** a live demo runs on Railway at
+<https://web-production-c579bffb.up.railway.app> (project
+`neuralnexus-hackathon`, services `gateway` and `web`). It is deployed by
+uploading the `hackathon` branch with the Railway CLI, not by a GitHub
+integration, so **the repository cannot prove which commit is live**: the
+deployed build may lag the latest commit. To see exactly the current source,
+run it locally (README, "Run it locally").
 
 ## Public analyzer (`/analyze`)
 
@@ -20,16 +24,27 @@ applies these limits:
 
 - same-origin requests only;
 - JSON only, 12,000-character message / 2,048-character URL cap;
-- per-IP sliding window, `ASG_PUBLIC_ANALYZE_PER_MIN` (default 20). A live
-  link check costs 3.
+- per-client sliding window, `ASG_PUBLIC_ANALYZE_PER_MIN` (default 20). A
+  live link check costs 3. The window is held in the web process's memory,
+  so it applies **per web instance**. Every config here (Railway, Render,
+  compose) runs one web instance; with several, use a shared store or an
+  edge rate limiter instead.
 
-**Set `ASG_TRUST_PROXY_HEADERS=1` behind a proxy that overwrites
-`X-Forwarded-For`.** This applies on Render, Railway and Fly. Without it,
-every visitor shares one rate-limit bucket.
+**Set `ASG_TRUST_PROXY_HEADERS=1` behind a proxy that appends the client
+address to `X-Forwarded-For`** (Render, Railway, Fly). The client address is
+then read from the right-hand end of the list, skipping
+`ASG_TRUSTED_PROXY_HOPS` entries (default 1), so addresses a client adds
+itself are ignored; malformed values fall back to one shared bucket. Without
+the flag, every visitor shares one rate-limit bucket.
 
-The live link check (redirects and RDAP domain age) only contacts public
-addresses on ports 80 and 443. The optional LLM layer stays off unless
-`AGENTSHIELD_PHISHING_LLM=1` and a provider key are set on the gateway.
+The live link check (redirects and RDAP domain age via `rdap.org`) only
+contacts public addresses on ports 80 and 443. The optional LLM layer stays
+off unless `AGENTSHIELD_PHISHING_LLM=1` and a provider key are set on the
+gateway, and even then it is used only for checks where the user opted in.
+It is not enabled on the live demo.
+
+Image uploads in Document Lab need Tesseract, which the gateway
+[Dockerfile](../Dockerfile) installs (`tesseract-ocr`, English and Hindi).
 
 After a deploy, run:
 
@@ -122,9 +137,16 @@ naming it. It never falls back to a loopback gateway. A missing gateway key
 makes every `/v1` route answer 401, and an unwritable volume makes `/ready`
 answer 503.
 
-Railway may have replaced `railway.json` with a newer infrastructure-as-code
-format. This could not be checked from the build environment, so check
-Railway's current documentation before relying on these files.
+The Railway CLI warns that `railway.json` is a legacy config format (it
+"keeps working until 2027-01-01"; migrate with `railway config migrate`).
+
+Redeploy from the repository root (Git Bash needs `MSYS_NO_PATHCONV=1` for
+commands that take `/var/...` paths):
+
+```bash
+railway up --service gateway --detach
+railway up web --path-as-root --service web --detach
+```
 
 ## Smoke test (any host)
 
@@ -141,10 +163,11 @@ decisions (every call goes through `/v1/check`, tagged `demo: true`):
 AGENTSHIELD_HARNESS_SECRET=<gateway value> python scripts/seed_demo_traffic.py --web $WEB
 ```
 
-## What was verified
+## What was verified (recorded earlier, not re-run in the latest review)
 
-All measured in this repo's build environment on 2026-12-05 (4 vCPU Linux,
-Docker 29.9.3):
+Recorded in an earlier build environment (4 vCPU Linux, Docker 29.9.3). The
+latest review ran on Windows without a Docker daemon, so these Docker and
+compose results were **not re-verified** there:
 
 - Both images build. A root-owned volume becomes writable, and uvicorn runs
   as uid 1000 with 2 workers.

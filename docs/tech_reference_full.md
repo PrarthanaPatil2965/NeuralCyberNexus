@@ -1,5 +1,12 @@
 # AgentShield Tech Reference — Full Detail (PS-01 + PS-02 borrow)
 
+<!-- ps01-supporting-context -->
+> **Supporting context, not the PS 01 submission.** This document describes the
+> wider AgentShield / PatchProof / SecureAI platform from the `main` branch.
+> Project names, repository links, branches, test counts, dates, metrics and
+> deployment status in it may be out of date, and much of it is not part of
+> the deployed PS 01 site. For PS 01 start at the [README](../README.md).
+
 Commit: `ea64345bc8672cc72e3c5392c44a0d382889afe0` — `security: harden enforcement boundary (v0.2)`.
 Repo: friend `cyber_hack` (Python, MIT, 18 files +799/-67). Suite: 22 collected here, 26 claimed (4 MCP need `mcp` pkg).
 PS page: Parallax hackathon, Fri 4:50PM → Sat 2PM submit URL + hash + 2-line pitch.

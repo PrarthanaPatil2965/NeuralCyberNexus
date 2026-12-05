@@ -6,7 +6,7 @@ import type { PhishingEvaluationResponse } from "@/lib/api/types";
 
 /**
  * The marketing "security / proof" section, rewritten as the analyzer's
- * honest benchmark. Numbers are read live from the gateway's blind held-out
+ * honest benchmark. Numbers are read live from the gateway's held-out
  * evaluation (cached 10 minutes), never typed in by hand.
  */
 async function loadEvaluation(): Promise<PhishingEvaluationResponse | null> {
@@ -50,12 +50,13 @@ export async function AccuracySection() {
             <p>
               Hand-written Indian scam and genuine messages in English, Hindi, Hinglish
               and Kannada, split in two. Rules were tuned on one half only; these
-              numbers come from the other, blind half. A small set — not a claim about
-              real-world rates.
+              numbers come from the other half, which was never used for tuning. The
+              same team wrote both halves, so similar wording can appear in each. A
+              small set, not a claim about real-world rates.
             </p>
             <div className="security-badges">
               <span>
-                <FlaskConical className="h-3.5 w-3.5" /> Blind held-out split
+                <FlaskConical className="h-3.5 w-3.5" /> Held-out split, not used for tuning
               </span>
               <span>
                 <ListX className="h-3.5 w-3.5" /> Every miss published

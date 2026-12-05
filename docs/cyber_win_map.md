@@ -1,5 +1,12 @@
 # Parallax CyberMonth — Winning Map (AgentShield / cyber_hack)
 
+<!-- ps01-supporting-context -->
+> **Supporting context, not the PS 01 submission.** This document describes the
+> wider AgentShield / PatchProof / SecureAI platform from the `main` branch.
+> Project names, repository links, branches, test counts, dates, metrics and
+> deployment status in it may be out of date, and much of it is not part of
+> the deployed PS 01 site. For PS 01 start at the [README](../README.md).
+
 Source commit: `ea64345bc8672cc72e3c5392c44a0d382889afe0` (2026-10-30, `security: harden enforcement boundary (v0.2)`).
 Repo: https://github.com/namankrag/cyber_hack — Python, MIT, 0 stars/forks, 4 commits, 1 branch `main`.
 PS page: https://www.bmsceieeecs.in/cybermonth/events/parallax-hackathon

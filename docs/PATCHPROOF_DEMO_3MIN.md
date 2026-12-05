@@ -1,5 +1,12 @@
 # PatchProof — 3-minute demo (PS-02 first, SecureAI closes)
 
+<!-- ps01-supporting-context -->
+> **Supporting context, not the PS 01 submission.** This document describes the
+> wider AgentShield / PatchProof / SecureAI platform from the `main` branch.
+> Project names, repository links, branches, test counts, dates, metrics and
+> deployment status in it may be out of date, and much of it is not part of
+> the deployed PS 01 site. For PS 01 start at the [README](../README.md).
+
 All commands run offline on synthetic fixtures. No API keys. Write demo
 artifacts to `/tmp` so the repo's `reports/` stays pristine.
 

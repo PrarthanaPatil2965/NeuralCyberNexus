@@ -2,7 +2,8 @@
 
 **How accurate is it?**
 
-On our blind held-out split (112 hand-written samples, 47 of them legitimate):
+On our held-out split (112 hand-written samples: 65 phishing, 47 legitimate),
+which was never used for tuning:
 
 - precision 1.00;
 - recall 0.80;
@@ -10,8 +11,16 @@ On our blind held-out split (112 hand-written samples, 47 of them legitimate):
 - false-positive rate 0.00.
 
 Rules were tuned on the train split only. It is a small self-written set, so
-these are not real-world rates. The 13 misses are listed in
-[BENCHMARK_PHISHING.md](BENCHMARK_PHISHING.md).
+these are not real-world rates. The same team wrote both halves and the split
+is by row, not by campaign, so these numbers are likely optimistic. The 13
+misses are listed in [BENCHMARK_PHISHING.md](BENCHMARK_PHISHING.md). **Recall
+0.80 is below our 0.85 target.**
+
+On a fresh, independent check (300 live phishing URLs from the OpenPhish
+feed, pasted as bare links with no message), only 2 were flagged. Most were
+random subdomains on free hosting, which a bare URL gives little to go on.
+A Low result for a bare link is not a clean bill of health, and the UI says
+so.
 
 **Your target was recall 0.85. Why not tune until you hit it?**
 
@@ -33,9 +42,13 @@ Rules give these properties:
 - free to run and offline;
 - unaffected by prompt injection in the message.
 
-There is an optional LLM layer (`AGENTSHIELD_PHISHING_LLM=1`). It can only
-add a labelled finding, never lower a score, and it falls back to rules on any
-failure or malformed reply.
+There is an optional LLM layer (`AGENTSHIELD_PHISHING_LLM=1`), **not
+enabled on the live demo**. Even when an operator enables it, the user must
+tick an opt-in box that names the provider before anything is sent, and the
+text is masked (phone, email, Aadhaar, PAN, card and account numbers) first.
+It can only add a labelled finding, never lower a score. It has a hard
+deadline (at most 10 s) and falls back to rules on a timeout, a failure or a
+malformed reply.
 
 **Can a scammer's message manipulate the checker?**
 
@@ -64,8 +77,11 @@ negations like "OTP kisi ko mat batana" and "किसी के साथ OTP �
 
 **Do you store messages?**
 
-The public checker does not store submitted text. The gateway's phishing
-route returns the analysis and keeps no copy.
+The analyzer does not store submitted text: the gateway's phishing route
+returns the analysis and keeps no copy. The one exception is the **If an AI
+assistant read this** button, which sends the message to AgentShield as a
+tool call; AgentShield records that decision and the message (truncated,
+with personal identifiers masked) in its audit log.
 
 **How does this connect to AgentShield?**
 
@@ -77,7 +93,9 @@ protection for AI email and payment assistants.
 **What is missing?**
 
 - Image, QR-image and voice analysis.
-- A larger independently sourced test set. A download script for UCI SMS Spam
-  and OpenPhish exists, but that data is not committed or included in the
-  headline numbers.
-- A public deployment.
+- A larger, independently sourced and labelled test set split by campaign.
+  The OpenPhish check covers bare URLs only; the UCI SMS download failed
+  (expired certificate on the source server), so there is no fresh
+  false-positive measurement on real benign SMS.
+- Signals for bare links on free hosting (for example a reputation feed),
+  evaluated on a separate snapshot.

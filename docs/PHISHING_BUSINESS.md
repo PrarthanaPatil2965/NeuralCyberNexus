@@ -34,14 +34,16 @@ careful with links"). It does not explain *this* message.
 - **Explainable.** Every point in the score maps to a highlighted phrase and
   a one-line reason. This builds user trust and supports appeal / review.
 - **Deterministic and offline by default.** It is cheap to run and has no
-  per-message model cost. Messages do not leave the server unless the user
-  turns on the live link check or the operator enables the LLM layer.
+  per-message model cost. Message text never leaves the server unless the
+  operator enables the optional LLM layer **and** the user opts in for that
+  check. The opt-in live link check sends only the link's host and path
+  (no query string) and its domain name to RDAP.
 - **Indian context first.** It covers UPI, KYC, India Post, electricity
   boards, Telegram task jobs, "digital arrest" and the official recovery
   channels (1930, cybercrime.gov.in, Sanchar Saathi / Chakshu), in Hindi,
   Hinglish and Kannada as well as English.
-- **Honest measurement.** There is a blind held-out benchmark and a CI
-  regression gate (see [BENCHMARK_PHISHING.md](BENCHMARK_PHISHING.md)). The
+- **Honest measurement.** There is a held-out benchmark (never used for
+  tuning; recall 0.80, below the 0.85 target) and a CI regression gate (see [BENCHMARK_PHISHING.md](BENCHMARK_PHISHING.md)). The
   limits are published.
 
 ## Possible models (to validate, not claims)

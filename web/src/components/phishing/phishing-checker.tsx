@@ -42,6 +42,22 @@ export function defang(url: string): string {
   return url.replace(/^http/i, (m) => (m[0] === "H" ? "HXXP" : "hxxp")).replace(/\./g, "[.]");
 }
 
+/**
+ * Defang every link inside free text (a quoted phrase from the message):
+ * the links the engine extracted, plus any http(s):// or www. token as a
+ * backstop. Plain text is never rendered as a link, and this keeps a copied
+ * phrase from being pasted into a browser by mistake.
+ */
+export function defangText(text: string, links: Array<{ input: string }> = []): string {
+  let out = text;
+  for (const link of [...links].sort((a, b) => b.input.length - a.input.length)) {
+    if (link.input && out.includes(link.input)) out = out.split(link.input).join(defang(link.input));
+  }
+  return out.replace(/\b(?:https?:\/\/|www\.)[^\s<>"']+/gi, (match) =>
+    /\[\.\]/.test(match) ? match : defang(match),
+  );
+}
+
 function looksLikeSingleUrl(value: string): boolean {
   return !/\s/.test(value) && /^(?:https?:\/\/)?[^\s/]+\.[^\s]{2,}$/i.test(value);
 }
@@ -167,13 +183,24 @@ export interface PhishingCheckerProps {
   endpoint: string;
   /** Render the large page title (public page) or a compact header (workspace). */
   heading?: "page" | "compact";
+  /** GET endpoint reporting whether the optional LLM second opinion is configured. */
+  llmStatusEndpoint?: string;
 }
 
-export function PhishingChecker({ endpoint, heading = "page" }: PhishingCheckerProps) {
+interface LlmStatus {
+  available: boolean;
+  provider_name: string | null;
+  data_shared: string | null;
+}
+
+export function PhishingChecker({ endpoint, heading = "page", llmStatusEndpoint }: PhishingCheckerProps) {
   const [lang, setLang] = useStoredToggle<Lang>("pc-lang", "en");
   const [simple, setSimple] = useStoredToggle<boolean>("pc-simple", false);
   const [input, setInput] = useState("");
   const [live, setLive] = useState(false);
+  // Optional external LLM: shown only when configured, always opt-in per check.
+  const [llm, setLlm] = useState<LlmStatus | null>(null);
+  const [llmConsent, setLlmConsent] = useState(false);
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState("");
   const [result, setResult] = useState<PhishingAnalysisResponse | null>(null);
@@ -186,6 +213,18 @@ export function PhishingChecker({ endpoint, heading = "page" }: PhishingCheckerP
   const t = UI[lang];
 
   useEffect(() => () => inFlight.current?.abort(), []);
+
+  useEffect(() => {
+    if (!llmStatusEndpoint) return;
+    const controller = new AbortController();
+    fetch(llmStatusEndpoint, { signal: controller.signal, cache: "no-store", headers: { Accept: "application/json" } })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: LlmStatus | null) => {
+        if (data && data.available === true) setLlm(data);
+      })
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, [llmStatusEndpoint]);
 
   const reset = () => {
     inFlight.current?.abort();
@@ -206,9 +245,10 @@ export function PhishingChecker({ endpoint, heading = "page" }: PhishingCheckerP
     setError("");
     setResult(null);
     setAgent(null);
+    const consent = llm?.available === true && llmConsent ? { llm_consent: true as const } : {};
     const body = looksLikeSingleUrl(text)
-      ? { url: text, check_redirects: live }
-      : { message: text, check_redirects: live };
+      ? { url: text, check_redirects: live, ...consent }
+      : { message: text, check_redirects: live, ...consent };
     try {
       const data = await postJson<PhishingAnalysisResponse>(endpoint, body, controller.signal);
       if (inFlight.current !== controller) return;
@@ -320,6 +360,19 @@ export function PhishingChecker({ endpoint, heading = "page" }: PhishingCheckerP
           <input type="checkbox" checked={live} onChange={(e) => setLive(e.target.checked)} />
           <span><strong>{t.liveTitle}</strong><small>{t.liveNote}</small></span>
         </label>
+        {llm?.available ? (
+          <label className="pc-live pc-llm">
+            <input type="checkbox" checked={llmConsent} onChange={(e) => setLlmConsent(e.target.checked)} />
+            <span>
+              <strong>{t.llmTitle.replaceAll("{provider}", llm.provider_name ?? "an AI service")}</strong>
+              <small>
+                {t.llmNote
+                  .replaceAll("{provider}", llm.provider_name ?? "an AI service")
+                  .replaceAll("{data}", llm.data_shared ?? "the message text")}
+              </small>
+            </span>
+          </label>
+        ) : null}
         <div className="pc-actions">
           <button type="submit" className="pc-primary" disabled={status === "loading" || !input.trim() || input.length > limit}>
             {status === "loading" ? <Loader2 className="pc-spin" aria-hidden="true" /> : <ShieldCheck aria-hidden="true" />}
@@ -392,6 +445,15 @@ export function PhishingChecker({ endpoint, heading = "page" }: PhishingCheckerP
               <span style={{ width: `${Math.max(2, result.risk_score)}%` }} />
             </div>
             <p className="pc-summary">{summary}</p>
+            {level === "low" && result.risk_score > 0 ? <p className="pc-low-note">{t.lowNote}</p> : null}
+            <p className="pc-score-note">{t.scoreNote}</p>
+            {result.llm_status === "timeout" || result.llm_status === "error" ? (
+              <p className="pc-llm-note" role="note">{t.llmFallback}</p>
+            ) : result.llm_status === "ok" && result.llm ? (
+              <p className="pc-llm-note" role="note">
+                {t.llmUsed.replaceAll("{provider}", llm?.provider_name ?? result.llm.provider ?? "AI")}
+              </p>
+            ) : null}
 
             <h3>{t.whyTitle}</h3>
             {topFindings.length ? (
@@ -399,7 +461,7 @@ export function PhishingChecker({ endpoint, heading = "page" }: PhishingCheckerP
                 {topFindings.map((f) => (
                   <li key={f.key}>
                     <span>{reasonText(f, lang, simple)}</span>
-                    {!simple && f.phrase ? <q>{f.source === "url" || /^https?:/i.test(f.phrase) ? defang(f.phrase) : f.phrase}</q> : null}
+                    {!simple && f.phrase ? <q>{f.source === "url" || /^https?:/i.test(f.phrase) ? defang(f.phrase) : defangText(f.phrase, result.links)}</q> : null}
                   </li>
                 ))}
               </ol>

@@ -1,4 +1,5 @@
 import { API_KEY, GATEWAY } from "@/app/api/_lib/proxy-auth";
+import { createSlidingWindowLimiter } from "@/lib/sliding-window";
 
 /**
  * Shared by the public, no-login checkers (/api/public/analyze for the web
@@ -17,24 +18,13 @@ function limitPerMinute(): number {
   return Number.isFinite(value) && value > 0 ? Math.floor(value) : 20;
 }
 
-const hits = new Map<string, number[]>();
+// Per-process budget: the web service runs as a single instance (see
+// src/lib/sliding-window.ts for what changes with several instances).
+const limiter = createSlidingWindowLimiter(limitPerMinute, WINDOW_MS);
 
 /** Returns seconds to wait, or 0 if the request may proceed. */
 export function rateLimited(bucket: string, cost = 1, now = Date.now()): number {
-  const limit = limitPerMinute();
-  const recent = (hits.get(bucket) ?? []).filter((t) => now - t < WINDOW_MS);
-  if (recent.length + cost > limit) {
-    hits.set(bucket, recent);
-    return Math.max(1, Math.ceil((WINDOW_MS - (now - recent[0])) / 1000));
-  }
-  for (let i = 0; i < cost; i += 1) recent.push(now);
-  hits.set(bucket, recent);
-  if (hits.size > 10_000) {
-    for (const [key, times] of hits) {
-      if (!times.some((t) => now - t < WINDOW_MS)) hits.delete(key);
-    }
-  }
-  return 0;
+  return limiter.take(bucket, cost, now);
 }
 
 /** Reads the body with the size cap; null means too large. */
@@ -53,11 +43,51 @@ export type GatewayResult =
   | { ok: true; status: number; text: string; contentType: string }
   | { ok: false; detail: string };
 
+export interface LlmStatus {
+  available: boolean;
+  provider: string | null;
+  provider_name: string | null;
+  data_shared: string | null;
+  requires_consent: boolean;
+}
+
+const LLM_UNAVAILABLE: LlmStatus = {
+  available: false,
+  provider: null,
+  provider_name: null,
+  data_shared: null,
+  requires_consent: true,
+};
+
+/** The gateway's optional-LLM status; any failure reads as unavailable. */
+export async function llmStatusOnGateway(): Promise<LlmStatus> {
+  if (!GATEWAY) return LLM_UNAVAILABLE;
+  try {
+    const response = await fetch(`${GATEWAY}/v1/phishing/llm-status`, {
+      headers: { Accept: "application/json", ...(API_KEY ? { "X-API-Key": API_KEY } : {}) },
+      cache: "no-store",
+      signal: AbortSignal.timeout(5_000),
+    });
+    if (!response.ok) return LLM_UNAVAILABLE;
+    const data = (await response.json()) as Partial<LlmStatus>;
+    return {
+      available: data.available === true,
+      provider: typeof data.provider === "string" ? data.provider : null,
+      provider_name: typeof data.provider_name === "string" ? data.provider_name : null,
+      data_shared: typeof data.data_shared === "string" ? data.data_shared : null,
+      requires_consent: true,
+    };
+  } catch {
+    return LLM_UNAVAILABLE;
+  }
+}
+
 /** Forwards a rebuilt body (known fields only) to /v1/phishing/analyze. */
 export async function analyzeOnGateway(body: {
   message?: string;
   url?: string;
   check_redirects: boolean;
+  llm_consent?: true;
 }): Promise<GatewayResult> {
   try {
     const response = await fetch(`${GATEWAY}/v1/phishing/analyze`, {

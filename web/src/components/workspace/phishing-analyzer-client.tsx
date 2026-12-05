@@ -12,7 +12,7 @@ function pct(value: number): string {
 
 /**
  * Signed-in console view: the same checker as the public /analyze page
- * (through the session-gated proxy) plus the blind held-out benchmark.
+ * (through the session-gated proxy) plus the held-out benchmark.
  */
 export function PhishingAnalyzerClient() {
   const evaluation = useLiveData<PhishingEvaluationResponse>("/v1/phishing/evaluation", {
@@ -22,11 +22,15 @@ export function PhishingAnalyzerClient() {
 
   return (
     <div className="ws-stack ws-phishing-page">
-      <PhishingChecker endpoint="/api/v1/phishing/analyze" heading="compact" />
+      <PhishingChecker
+        endpoint="/api/v1/phishing/analyze"
+        llmStatusEndpoint="/api/v1/phishing/llm-status"
+        heading="compact"
+      />
 
       <Card className="ws-phishing-score-card">
         <CardHead
-          title="Benchmark (blind held-out split)"
+          title="Benchmark (held-out split, not used for tuning)"
           subtitle="Hand-written Indian-context set. Rules tuned on the train split only."
           icon={BarChart3}
         />

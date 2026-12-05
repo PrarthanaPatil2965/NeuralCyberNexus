@@ -91,14 +91,14 @@ export default function AnalyzePage() {
 
               <h1 className="hero-title">
                 <span className="hero-title-line">
-                  Spot every
+                  Check the
                   <br />
-                  <span className="hero-title-em">scam.</span>
+                  <span className="hero-title-em">message</span>
                 </span>
                 <span className="hero-title-line hero-title-second">
-                  Trust every
+                  before you
                   <br />
-                  <span className="hero-highlight">message.</span>
+                  <span className="hero-highlight">act on it.</span>
                 </span>
               </h1>
 
@@ -122,8 +122,8 @@ export default function AnalyzePage() {
 
               <div className="hero-proof">
                 <div>
-                  <strong>&lt;1s</strong>
-                  <span>clear verdict</span>
+                  <strong>48</strong>
+                  <span>defined warning signs</span>
                 </div>
                 <span className="proof-divider" aria-hidden="true" />
                 <div>
@@ -132,8 +132,8 @@ export default function AnalyzePage() {
                 </div>
                 <span className="proof-divider" aria-hidden="true" />
                 <div>
-                  <strong>0</strong>
-                  <span>messages stored</span>
+                  <strong>No</strong>
+                  <span>login needed</span>
                 </div>
               </div>
             </div>
@@ -311,7 +311,7 @@ export default function AnalyzePage() {
             </div>
 
             <div className="an-check-card">
-              <PhishingChecker endpoint="/api/public/analyze" heading="compact" />
+              <PhishingChecker endpoint="/api/public/analyze" llmStatusEndpoint="/api/public/analyze" heading="compact" />
             </div>
           </div>
         </section>
@@ -540,7 +540,7 @@ export default function AnalyzePage() {
           </div>
 
           <div className="footer-bottom">
-            <span>Messages are analysed to produce the result and are not stored.</span>
+            <span>The analyzer does not store messages. The optional &ldquo;If an AI assistant read this&rdquo; check is recorded in an audit log, with personal details masked.</span>
             <div>
               <span className="footer-built">
                 Built for safer phones <ShieldHalf className="h-3.5 w-3.5" />

@@ -24,12 +24,20 @@ they should not be quoted as one.
   samples. No link in the set was visited.
 - **Split:** 50/50 stratified by scam type, frozen by message text, so
   regenerating the file never moves a sample between splits.
-  - `train`: 113 samples.
-  - `heldout`: 112 samples.
+  - `train`: 113 samples (65 phishing, 48 legitimate).
+  - `heldout`: 112 samples (65 phishing, 47 legitimate).
+- **How the split was made, and why it matters.** Samples were assigned
+  row by row (alternating within each label and scam type), not by campaign,
+  brand or sender. The same team wrote both halves, so near-identical
+  templates (for example two "SBI KYC expired" messages) can sit on both
+  sides. The held-out numbers are therefore likely *optimistic* compared
+  with genuinely new scams.
 
 **Tuning protocol.** Rules and weights were tuned only on `train`. Held-out
-false negatives were inspected only after tuning stopped. No rule was changed
-in response to them, so the held-out numbers below stay blind.
+false negatives were inspected only after tuning stopped, and no rule was
+changed in response to them. We call this split **held-out (not used for
+tuning)** rather than "blind": its misses have been read and published, and
+it shares authors and templates with `train`.
 
 ## Results (offline, rules only, threshold: score ≥ 50)
 
@@ -39,7 +47,7 @@ these tables.
 | Split | n | Phishing | Legitimate | Precision | Recall | F1 | FPR | Accuracy |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | Train (rules tuned here) | 113 | 65 | 48 | 1.00 | 1.00 | 1.00 | 0.00 | 1.00 |
-| **Held-out (blind)** | 112 | 65 | 47 | **1.00** | **0.80** | **0.89** | **0.00** | 0.88 |
+| **Held-out (not used for tuning)** | 112 | 65 | 47 | **1.00** | **0.80** | **0.89** | **0.00** | 0.88 |
 
 The 100% on train is expected, because the rules were fitted to it. It says
 nothing about generalisation. **The held-out row is the honest number.**
@@ -112,8 +120,9 @@ The PS 01 target was held-out recall ≥ 0.85 with FPR ≤ 0.08.
 - **FPR (0.00):** meets the target.
 - **Recall (0.80):** below the 0.85 target.
 
-Raising recall by editing rules after looking at held-out misses would make
-the held-out set no longer blind, so it was not done.
+Raising recall by editing rules after looking at held-out misses would turn
+the held-out set into a second training set, so it was not done. **The 0.85
+recall target remains unmet.**
 
 The CI job (`.github/workflows/phishing.yml`, `scripts/evaluate_phishing.py
 --gate`) is a **regression gate** set just below the measured values: recall
@@ -139,6 +148,37 @@ them offline. Its results are not part of the numbers above.
 - **OpenPhish community feed.** Phishing URLs only. They are scored on the URL
   string alone and never visited.
 
+### Independent check: OpenPhish URL feed (run 2026-12-05)
+
+A fresh, independently sourced check that was never used for tuning. The
+feed snapshot is not committed (OpenPhish terms); rerun with
+`python scripts/fetch_public_phishing_data.py --evaluate`. Results change
+with every snapshot.
+
+- **Sample:** 300 live phishing URLs from the community feed. **Class
+  balance: 100% phishing, no benign class**, so precision and false-positive
+  rate cannot be computed from it.
+- **Mode:** URL only (no message text), offline, rules only, never visited.
+- **Result:** 2 of 300 flagged at score ≥ 50 (**recall 0.007**); 4 of 300
+  at score ≥ 25. Score bands: 0 → 66 URLs, 1–24 → 230, 25–49 → 2, 50+ → 2.
+- **Why so low:** 168 of the 300 were on `pages.dev` and most of the rest
+  on other free hosts (`vercel.app`, `blogspot.com`, `github.io`,
+  `weebly.com`, `workers.dev`, …) with random-looking subdomains. A bare URL
+  like that only triggers the small `free_hosting` signal. The analyzer
+  scores the *message* around a link (requests for OTPs, payment, urgency,
+  brand mismatch), so a link pasted on its own with no brand in the
+  hostname will usually read Low.
+- **What it means:** do not rely on a Low result for a bare link. The UI
+  says so on every Low result. Improving bare-URL recall would need new
+  signals (for example reputation feeds) evaluated on a *separate* snapshot,
+  not tuning on this one.
+
+### UCI SMS Spam Collection: not evaluated (2026-12-05)
+
+The download failed: `archive.ics.uci.edu` presented an expired TLS
+certificate. Certificate checks were not bypassed, so there is no fresh
+false-positive measurement on real benign SMS. **Status: UNVERIFIED.**
+
 ## What the numbers do not cover
 
 - Real traffic distribution. Base rates in an inbox are very different from a
@@ -148,3 +188,4 @@ them offline. Its results are not part of the numbers above.
   attachments' contents and page content behind links.
 - Live checks (redirects, domain age) and the optional LLM layer are off
   during evaluation.
+- Bare links on free hosting (see the OpenPhish check above).

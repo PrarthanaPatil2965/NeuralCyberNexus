@@ -1,8 +1,11 @@
 # 3-minute demo: Phishing Message & Link Risk Analyzer
 
-**Setup.** Gateway and web running (see the README). Open
-`http://localhost:3000` on a phone-sized window; it redirects to `/analyze`.
-No login is needed.
+**Setup.** Either open the live demo,
+<https://web-production-c579bffb.up.railway.app/analyze>, or run it locally
+(see "Run it locally" in the README) and open `http://localhost:3000` in a
+phone-sized window; it redirects to `/analyze`. No login is needed. The live
+demo is deployed from the `hackathon` branch by hand, so it may lag the
+latest commit; the local run always matches the source.
 
 ## 0:00–0:20 · The problem
 
@@ -28,9 +31,12 @@ decides in seconds, often in Hindi, often on a phone. Our checker explains
 
 Tap **Real bank OTP**. It shows **Low risk, 0**: "Do not share" is understood
 as a negation, not a request. Then tap **Real order update**. It is also low.
+Point at the line under the verdict: *no known phishing indicators raised the
+risk; this does not guarantee the message is safe.*
 
-"False alarms make people ignore warnings. On our blind held-out set we had
-zero false positives, and we publish every miss."
+"False alarms make people ignore warnings. On our held-out set, which was
+never used for tuning, we had zero false positives, and we publish every
+miss."
 
 ## 1:30–2:10 · Someone already paid
 
@@ -59,6 +65,8 @@ so a scam email cannot make it pay."
 
 - The rules are transparent and run offline by default. The live link check
   is opt-in and SSRF-safe.
-- Held-out results: precision 1.00, recall 0.80. It is a small hand-written
-  set, so we do not claim real-world rates.
+- Held-out results: precision 1.00, recall 0.80, below our 0.85 target. It
+  is a small hand-written set, so we do not claim real-world rates. On a
+  fresh OpenPhish snapshot of bare links (no message text) it caught very
+  few, and we say so.
 - CI fails if recall or false positives regress.

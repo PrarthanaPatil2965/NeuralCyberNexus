@@ -1,5 +1,12 @@
 # SecureAI — 3-minute pitch (problem → proof → scale + business)
 
+<!-- ps01-supporting-context -->
+> **Supporting context, not the PS 01 submission.** This document describes the
+> wider AgentShield / PatchProof / SecureAI platform from the `main` branch.
+> Project names, repository links, branches, test counts, dates, metrics and
+> deployment status in it may be out of date, and much of it is not part of
+> the deployed PS 01 site. For PS 01 start at the [README](../README.md).
+
 ## 0:00–0:30 — Problem
 
 AI agents get hijacked by any doc they read: instructions hidden in

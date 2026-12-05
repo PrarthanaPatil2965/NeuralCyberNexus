@@ -227,12 +227,13 @@
   text-transform: uppercase;
 }
 
+/* Every example stays visible and reachable on narrow phones (320px+):
+   a wrapping two-column grid instead of a horizontal scroller. */
 .pc-samples > div {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 138px), 1fr));
   gap: 8px;
-  overflow-x: auto;
   padding-bottom: 4px;
-  scroll-snap-type: x proximity;
 }
 
 .pc-chip {
@@ -697,6 +698,7 @@
   }
 
   .pc-samples > div {
+    display: flex;
     flex-wrap: wrap;
     overflow: visible;
   }
@@ -759,4 +761,22 @@
     margin: 0;
     padding-left: 18px;
   }
+}
+
+/* Honest risk language under the verdict */
+.pc-low-note,
+.pc-score-note,
+.pc-llm-note {
+  margin: 6px 0 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.pc-low-note {
+  font-weight: 600;
+}
+
+.pc-score-note,
+.pc-llm-note {
+  opacity: 0.75;
 }

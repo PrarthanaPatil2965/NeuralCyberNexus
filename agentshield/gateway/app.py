@@ -806,9 +806,16 @@ def phishing_analyze(body: dict) -> dict:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
+@app.get("/v1/phishing/llm-status", dependencies=[Depends(require_api_key)])
+def phishing_llm_status() -> dict:
+    """Whether the optional LLM second opinion is configured, for the consent
+    prompt. It is only ever used when a request carries llm_consent=true."""
+    return phishing.llm_status()
+
+
 @app.get("/v1/phishing/evaluation", dependencies=[Depends(require_api_key)])
 def phishing_evaluation() -> dict:
-    """Return blind held-out metrics of the labelled set (offline, rules only)."""
+    """Return held-out metrics of the labelled set (offline, rules only)."""
     return phishing.evaluate_dataset("heldout")
 
 

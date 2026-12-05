@@ -1,5 +1,12 @@
 # SecureAI — 2-minute demo (formerly "90-second")
 
+<!-- ps01-supporting-context -->
+> **Supporting context, not the PS 01 submission.** This document describes the
+> wider AgentShield / PatchProof / SecureAI platform from the `main` branch.
+> Project names, repository links, branches, test counts, dates, metrics and
+> deployment status in it may be out of date, and much of it is not part of
+> the deployed PS 01 site. For PS 01 start at the [README](../README.md).
+
 **Honest timing (M96).** Measured 2026-12-05 on a 4 vCPU Linux box, Python
 3.11.18, nothing else running: `platform` 7.3 s, `loop` 11.7 s,
 `eval --once` 30.9 s, so about 50 s of commands plus talking: budget

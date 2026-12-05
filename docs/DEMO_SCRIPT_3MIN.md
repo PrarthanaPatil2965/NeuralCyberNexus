@@ -1,5 +1,12 @@
 # AgentShield — 3-minute live demo script
 
+<!-- ps01-supporting-context -->
+> **Supporting context, not the PS 01 submission.** This document describes the
+> wider AgentShield / PatchProof / SecureAI platform from the `main` branch.
+> Project names, repository links, branches, test counts, dates, metrics and
+> deployment status in it may be out of date, and much of it is not part of
+> the deployed PS 01 site. For PS 01 start at the [README](../README.md).
+
 **Before judges arrive:**
 - Gateway and console running **with a harness secret** (M72). Without
   `AGENTSHIELD_HARNESS_SECRET` the trust step ("Can the agent fake its way

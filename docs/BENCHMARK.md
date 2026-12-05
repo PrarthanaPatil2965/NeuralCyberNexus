@@ -1,5 +1,12 @@
 # AgentShield benchmark (PS-01 item 2)
 
+<!-- ps01-supporting-context -->
+> **Supporting context, not the PS 01 submission.** This document describes the
+> wider AgentShield / PatchProof / SecureAI platform from the `main` branch.
+> Project names, repository links, branches, test counts, dates, metrics and
+> deployment status in it may be out of date, and much of it is not part of
+> the deployed PS 01 site. For PS 01 start at the [README](../README.md).
+
 OFF-vs-ON enforcement scorecard over a frozen synthetic case set. Keyless
 heuristic path only (`detectors=["heuristic"]`); no network, no API keys.
 

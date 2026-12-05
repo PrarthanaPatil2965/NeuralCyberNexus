@@ -354,8 +354,8 @@ SCAM_SUMMARIES: dict[str, dict[str, str]] = {
         "hi": "इस मैसेज में ठगी के कई संकेत हैं; कोई कदम उठाने से पहले आधिकारिक माध्यम से जाँच करें।",
     },
     "none": {
-        "en": "No common scam pattern was recognised, but that does not prove the message is safe.",
-        "hi": "कोई आम ठगी पैटर्न नहीं मिला, पर इससे यह साबित नहीं होता कि मैसेज सुरक्षित है।",
+        "en": "No known phishing indicators were detected. This does not guarantee the message is safe.",
+        "hi": "कोई जाना-पहचाना फ़िशिंग संकेत नहीं मिला। इसका मतलब यह नहीं कि मैसेज पक्का सुरक्षित है।",
     },
 }
 

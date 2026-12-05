@@ -18,7 +18,7 @@ The reply is one line:
 
 ```text
 🚨 CRITICAL 100/100 · Fake KYC / account update · This looks like a fake KYC ...
-✅ LOW 0/100 · No common scam pattern was recognised, but that does not prove the message is safe.
+✅ LOW 0/100 · No known phishing indicators were detected. This does not guarantee the message is safe.
 ```
 
 The level word (`LOW`, `MEDIUM`, `HIGH` or `CRITICAL`) is always in English
@@ -62,7 +62,9 @@ bank OTPs. The checker keeps no copy, but to send less:
 
 ## Limits
 
-- 20 checks per minute per connection (shared with the web page).
+- By default 20 checks per minute per client (shared with the web page).
 - Free hosting may sleep when idle; the first check after a pause can take
   longer.
-- A `LOW` result is not proof that a message is safe.
+- A `LOW` result means no known phishing indicator raised the risk. It is not
+  proof that a message is safe, and a message that is only a bare link
+  usually scores `LOW` (see docs/BENCHMARK_PHISHING.md).

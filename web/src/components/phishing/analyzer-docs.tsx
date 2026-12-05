@@ -156,7 +156,7 @@ export function AnalyzerDocsLinks() {
       <a href={`${DOCS}/BENCHMARK_PHISHING.md`} target="_blank" rel="noreferrer">
         <span>
           <strong>Benchmark</strong>
-          <small>Blind held-out results, every miss listed</small>
+          <small>Held-out results, every miss listed, known limits</small>
         </span>
         <ArrowUpRight className="h-4 w-4" />
       </a>

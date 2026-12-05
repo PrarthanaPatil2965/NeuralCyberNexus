@@ -6,6 +6,7 @@ import {
   TOO_LONG,
   analyzeOnGateway,
   contentTypeOf,
+  llmStatusOnGateway,
   rateLimited,
   readCappedBody,
 } from "@/app/api/public/_lib/check";
@@ -59,7 +60,11 @@ export async function POST(request: Request) {
     });
   }
 
-  const body: { message?: string; url?: string; check_redirects: boolean } = { check_redirects: live };
+  const body: { message?: string; url?: string; check_redirects: boolean; llm_consent?: true } = {
+    check_redirects: live,
+  };
+  // Only an explicit opt-in from the user may let the gateway call an external LLM.
+  if (input.llm_consent === true) body.llm_consent = true;
   if (message.trim()) body.message = message;
   if (url.trim()) body.url = url;
 
@@ -69,4 +74,13 @@ export async function POST(request: Request) {
     status: result.status,
     headers: { "Content-Type": result.contentType, "Cache-Control": "no-store" },
   });
+}
+
+/**
+ * Whether the optional LLM second opinion is configured on the gateway, so
+ * the page can ask for consent first. Fails closed: "unavailable".
+ */
+export async function GET() {
+  const status = await llmStatusOnGateway();
+  return NextResponse.json(status, { headers: { "Cache-Control": "no-store" } });
 }
