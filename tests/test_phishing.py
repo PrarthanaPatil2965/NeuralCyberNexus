@@ -220,6 +220,24 @@ def test_otherwise_is_not_a_negation(message):
     assert "credential_request" in keys(run(message))
 
 
+@pytest.mark.parametrize("message", [
+    "We will never ask again, just reply with OTP to verify.",
+    "Never ignore this: share OTP now to stop the block.",
+    "Bank never calls. Share OTP now to stop the block.",
+])
+def test_negation_in_another_clause_does_not_hide_the_request(message):
+    assert run(message)["risk_score"] >= 55
+
+
+@pytest.mark.parametrize("message", [
+    "Your OTP is 482910. Do not share it with anyone. -HDFC Bank",
+    "Never share your OTP with anyone.",
+    "OTP kisi ko mat batao.",
+])
+def test_negation_governing_the_verb_stays_low(message):
+    assert run(message)["risk_level"] == "low"
+
+
 def test_hindi_bare_send_verb_is_not_a_financial_request():
     assert "financial_request" not in keys(run("कृपया यह फ़ाइल भेजें।"))
     assert "financial_request" in keys(run("कृपया ₹500 भेजें।"))

@@ -242,9 +242,13 @@ _RECEIPT_RE = re.compile(
 )
 _DELIVERY_OTP_RE = re.compile(r"(?i)\b(?:at|during)\s+the\s+time\s+of\s+delivery\b|\bonly\s+(?:to|with)\s+the\s+delivery\s+(?:agent|partner|executive)\s+at\b")
 _CODE_WORD_RE = re.compile(r"(?i)\b(?:otp|pin|password|cvv)\b|ओटीपी|पासवर्ड|ಒಟಿಪಿ")
+# The negation must govern the request in the same clause: a comma, colon,
+# semicolon or "just/but/only/so/then" between them starts a new clause
+# ("We will never ask again, just reply with OTP" is a request).
+_CLAUSE_GAP = r"(?:(?!\b(?:just|but|only|so|then|bas|sirf|lekin|par)\b|लेकिन|बस|सिर्फ)[^.!?।\n,;:])"
 _NEGATION_PREFIX_RE = re.compile(
-    r"(?i)(?:\bnever\b|\bdo\s*not\b|\bdon't\b|\bdoes\s+not\b|\bwill\s+not\b|\bwon't\b|\bnot\s+to\b|\bkabhi\s+bhi\b|\bkabhi\b)[^.!?।\n]{0,42}$"
-    r"|(?:कभी\s+नहीं|कभी\s+भी|नहीं\s+(?:मांगते|मांगें|पूछते|दें|भेजें))[^।!?\n]{0,38}$"
+    rf"(?i)(?:\bnever\b|\bdo\s*not\b|\bdon't\b|\bdoes\s+not\b|\bwill\s+not\b|\bwon't\b|\bnot\s+to\b|\bkabhi\s+bhi\b|\bkabhi\b){_CLAUSE_GAP}{{0,42}}$"
+    rf"|(?:कभी\s+नहीं|कभी\s+भी|नहीं\s+(?:मांगते|मांगें|पूछते|दें|भेजें)){_CLAUSE_GAP}{{0,38}}$"
 )
 _NEGATION_INSIDE_RE = re.compile(r"(?i)\b(?:mat|nahi|nahin|never)\b|मत\s|ಬೇಡಿ")
 # "नहीं तो" / "nahi to" mean "otherwise" (a threat), not a negation.
