@@ -96,6 +96,15 @@ connect the repo.
 against Render's Blueprint schema from the build environment (the schema
 host was unreachable); check the Blueprint preview before applying.
 
+### Free plan (demo)
+
+[render.free.yaml](../render.free.yaml) runs both services on Render's free
+plan: New + → Blueprint → Blueprint Path `render.free.yaml`. There are no
+disks, so the audit trail and sign-in sessions reset on every restart; the
+gateway is a public web service (its `/v1` routes still need the API key);
+services sleep after ~15 minutes idle. Set `AGENTSHIELD_API_URL` to the
+gateway's `https://…onrender.com` URL and `PUBLIC_ORIGIN` to the web URL.
+
 ## Railway
 
 `railway.json` (gateway) and `web/railway.json` (web) set the builder,

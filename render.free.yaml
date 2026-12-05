@@ -1,0 +1,74 @@
+# Render Blueprint: FREE plan (demo only).
+#
+# Use this when you do not want to pay: New + -> Blueprint -> pick the repo
+# and branch -> Blueprint Path: render.free.yaml.
+#
+# Trade-offs versus render.yaml (paid):
+# - No disks on the free plan: the audit trail, approvals and web sign-in
+#   sessions are lost whenever a service restarts or redeploys.
+# - Private services are not free, so the gateway is a public web service.
+#   Every /v1 route still requires the API key that only the web service has.
+# - Free services sleep after ~15 minutes idle; the first request after that
+#   takes ~1 minute while both wake up. Retry once if the checker times out.
+#
+# Set in the dashboard when asked (sync: false):
+#   ADMIN_PASSWORD, OPERATOR_PASSWORD (16+ chars each, different)
+#   PUBLIC_ORIGIN       = the web service URL, e.g. https://agentshield-web.onrender.com
+#   AGENTSHIELD_API_URL = the gateway URL,     e.g. https://agentshield-gateway.onrender.com
+services:
+  - type: web
+    name: agentshield-gateway
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: AGENTSHIELD_HARNESS_SECRET
+        generateValue: true
+      - key: AGENTSHIELD_API_KEY
+        generateValue: true
+      - key: AGENTSHIELD_ADMIN_KEY
+        generateValue: true
+      - key: AGENTSHIELD_AUDIT_HMAC_KEY
+        generateValue: true
+      # 512 MB on the free plan: one worker.
+      - key: AGENTSHIELD_WORKERS
+        value: "1"
+      - key: AGENTSHIELD_DETECTORS
+        value: heuristic
+
+  - type: web
+    name: agentshield-web
+    runtime: node
+    plan: free
+    rootDir: web
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start
+    healthCheckPath: /analyze
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: ASG_TRUST_PROXY_HEADERS
+        value: "1"
+      - key: ASG_PUBLIC_ANALYZE_PER_MIN
+        value: "20"
+      # The gateway's public https URL (free services cannot receive
+      # private-network traffic).
+      - key: AGENTSHIELD_API_URL
+        sync: false
+      - key: AGENTSHIELD_API_KEY
+        fromService:
+          type: web
+          name: agentshield-gateway
+          envVarKey: AGENTSHIELD_API_KEY
+      - key: AGENTSHIELD_ADMIN_KEY
+        fromService:
+          type: web
+          name: agentshield-gateway
+          envVarKey: AGENTSHIELD_ADMIN_KEY
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: OPERATOR_PASSWORD
+        sync: false
+      - key: PUBLIC_ORIGIN
+        sync: false
