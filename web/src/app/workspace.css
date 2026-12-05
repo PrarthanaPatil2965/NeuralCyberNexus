@@ -6069,3 +6069,15 @@ a.ws-list-row:hover {
     justify-content: center;
   }
 }
+
+/* Filter bars: a search box inside a .ws-field column must not grow
+   vertically (flex-basis there is height); the field grows in width. */
+.ws-field > .ws-search {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.ws-filter-bar .ws-field:has(> .ws-search) {
+  flex: 1 1 230px;
+  min-width: 200px;
+}
