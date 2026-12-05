@@ -7,6 +7,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     HF_HOME=/tmp/hf-cache
 
 WORKDIR /app
+# OCR for image uploads in Document Lab (PNG/JPG -> text, then PII-masked).
+# Called as a binary over stdin; no Python imaging libraries are needed.
+RUN apt-get update  && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng tesseract-ocr-hin  && rm -rf /var/lib/apt/lists/*
+ENV DOCLAB_OCR_LANGS=eng+hin
 # requirements.txt is the declared source; requirements.lock is the
 # pip-compile'd, hash-pinned build input (audit M9). Re-lock with:
 #   pip-compile --generate-hashes requirements.txt -o requirements.lock

@@ -225,7 +225,7 @@ export function ThreatsClient({ initialEvent }: { initialEvent: string | null })
                   },
                   {
                     label: "Context",
-                    value: "Raw document context is not persisted in the audit trail.",
+                    value: "Context is stored truncated, with personal identifiers (Aadhaar, PAN, phone, email, account and card numbers) masked.",
                   },
                 ]}
               />
@@ -556,10 +556,10 @@ function ThreatDetail({ event }: { event: ThreatEvent }) {
       <JsonBlock value={event.arguments} title="Arguments" collapsedLines={10} />
       <JsonBlock value={event.audit_entry} title="Originating audit record" collapsedLines={14} />
       <Link
-        href={`/workspace/audit?call=${encodeURIComponent(event.call_id)}`}
+        href={`/workspace/activity?call=${encodeURIComponent(event.call_id)}`}
         className="ws-link"
       >
-        Open in Audit &amp; Forensics <ArrowUpRight className="h-3 w-3" />
+        Open this record <ArrowUpRight className="h-3 w-3" />
       </Link>
     </div>
   );

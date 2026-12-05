@@ -70,12 +70,13 @@ function metadataFor(agent: string, session: string): Record<string, unknown> {
   return metadata;
 }
 
-export function ActivityClient() {
-  const [limit, setLimit] = useState<number>(100);
+export function ActivityClient({ initialCall = null }: { initialCall?: string | null } = {}) {
+  // A deep link (?call=…) opens that record: search for it in a wider window.
+  const [limit, setLimit] = useState<number>(initialCall ? 500 : 100);
   const [decision, setDecision] = useState<(typeof decisions)[number]>("all");
   const [source, setSource] = useState<(typeof sources)[number]>("all");
-  const [search, setSearch] = useState("");
-  const [selectedCall, setSelectedCall] = useState<string | null>(null);
+  const [search, setSearch] = useState(initialCall ?? "");
+  const [selectedCall, setSelectedCall] = useState<string | null>(initialCall);
 
   const [toolName, setToolName] = useState("search_web");
   const [argumentsText, setArgumentsText] = useState(sampleArguments);
@@ -693,10 +694,10 @@ export function ActivityClient() {
                 />
                 <ReasonList reasons={result.reasons} />
                 <Link
-                  href={`/workspace/audit?call=${encodeURIComponent(result.call_id)}`}
+                  href={`/workspace/activity?call=${encodeURIComponent(result.call_id)}`}
                   className="ws-link"
                 >
-                  Open in Audit &amp; Forensics <ArrowUpRight className="h-3 w-3" />
+                  Open this record <ArrowUpRight className="h-3 w-3" />
                 </Link>
               </div>
             ) : (

@@ -124,7 +124,7 @@ export function AnalyticsClient() {
         description="Decision volume, enforcement mix, provenance and detector performance for the selected window. Every series is computed from the gateway audit trail; no values are estimated or simulated."
         actions={
           <>
-            <Link href="/workspace/audit" className="ws-btn is-sm is-ghost">
+            <Link href="/workspace/activity" className="ws-btn is-sm is-ghost">
               Open audit <ArrowRight className="h-3.5 w-3.5" />
             </Link>
             <button
@@ -403,7 +403,7 @@ export function AnalyticsClient() {
               subtitle="Newest audited records · no derived metrics"
               icon={Activity}
               actions={
-                <Link href="/workspace/audit" className="ws-link">
+                <Link href="/workspace/activity" className="ws-link">
                   Full audit <ArrowRight className="h-3 w-3" />
                 </Link>
               }
@@ -425,7 +425,7 @@ export function AnalyticsClient() {
                           source={entry.source}
                           meta={agent}
                           time={formatRelative(entry.ts)}
-                          href={`/workspace/audit?call=${encodeURIComponent(entry.call_id)}`}
+                          href={`/workspace/activity?call=${encodeURIComponent(entry.call_id)}`}
                         />
                       );
                     })}

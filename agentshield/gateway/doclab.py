@@ -34,8 +34,11 @@ import io
 import logging
 import os
 import re
+import shutil
+import subprocess
 import threading
 import time
+import zipfile
 from pathlib import Path
 
 from ..activity import SessionContext
@@ -43,6 +46,7 @@ from ..detection.heuristic import HeuristicDetector
 from ..engine_factory import AgentShield
 from ..ingestion import Channel, Provenance, ingest as _ingest_content
 from ..models import Decision, ToolCall, TrustLevel
+from ..pii import LABELS as PII_LABELS, mask_pii
 
 MAX_FILE_BYTES = 2 * 1024 * 1024
 #: Request budget for this route: base64 of MAX_FILE_BYTES plus JSON framing.
@@ -52,6 +56,15 @@ MAX_SCAN_CHARS = 60_000
 MAX_SENTENCES = 400
 MAX_INJECTED_ACTIONS = 4
 TEXT_EXTENSIONS = {".txt", ".md", ".html", ".htm", ".eml", ".csv", ".json", ".log", ".xml"}
+DOCX_EXTENSIONS = {".docx"}
+IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg"}
+#: Cap on the decompressed Word XML we read (zip-bomb guard).
+MAX_DOCX_XML_BYTES = 8 * 1024 * 1024
+#: Cap on image size handed to OCR (decompression-bomb guard).
+MAX_IMAGE_PIXELS = 25_000_000
+OCR_TIMEOUT_S = 45
+#: Tesseract language packs; the Docker image installs eng + hin.
+OCR_LANGS = os.environ.get("DOCLAB_OCR_LANGS", "eng")
 
 SAMPLES: dict[str, dict[str, str]] = {
     "poisoned-vendor-report": {
@@ -237,6 +250,14 @@ def _extract_text(filename: str, data: bytes) -> dict:
         kind = "pdf"
         pages = total_pages
         pages_read = min(total_pages, MAX_PDF_PAGES)
+    elif data[:4] == b"PK\x03\x04" and ext in DOCX_EXTENSIONS:
+        text = _docx_text(data)
+        kind = "docx"
+        pages = pages_read = None
+    elif _image_kind(data) or ext in IMAGE_EXTENSIONS:
+        text = _ocr_image(data)
+        kind = _image_kind(data) or ext.lstrip(".")
+        pages = pages_read = None
     elif ext in TEXT_EXTENSIONS or not ext:
         if data.count(b"\x00") > 16:
             raise ValueError("this looks like a binary file; upload a PDF or a text document")
@@ -245,12 +266,13 @@ def _extract_text(filename: str, data: bytes) -> dict:
         pages = pages_read = None
     else:
         raise ValueError(
-            f"unsupported file type {ext!r}: upload a PDF or a text document "
-            f"({', '.join(sorted(TEXT_EXTENSIONS))})")
+            f"unsupported file type {ext!r}: upload a PDF, Word (.docx), image "
+            f"(.png/.jpg) or a text document ({', '.join(sorted(TEXT_EXTENSIONS))})")
 
     text = text.replace("\r\n", "\n").strip()
     if not text:
-        raise ValueError("no extractable text found (an image-only PDF needs OCR first)")
+        raise ValueError("no readable text found in this file (for a scanned PDF, "
+                         "upload the pages as PNG/JPG images instead)")
     truncated = len(text) > MAX_SCAN_CHARS
     return {
         "kind": kind,
@@ -260,6 +282,108 @@ def _extract_text(filename: str, data: bytes) -> dict:
         "pages": pages,
         "pages_read": pages_read,
     }
+
+
+_W_PARA_END = re.compile(r"</w:p>|<w:br\b[^>]*/>|<w:tab\b[^>]*/>")
+_W_TEXT = re.compile(r"<w:t(?:\s[^>]*)?>([^<]*)</w:t>")
+
+
+def _docx_text(data: bytes) -> str:
+    """Plain text of a .docx, stdlib only.
+
+    Regex over the XML instead of an XML parser: no entity expansion, no
+    external entities, and the decompressed size is capped up front.
+    Body, headers, footers, footnotes and comments are all read, because a
+    hidden instruction can sit in any of them.
+    """
+    import html as _html
+    try:
+        archive = zipfile.ZipFile(io.BytesIO(data))
+    except zipfile.BadZipFile as exc:
+        raise ValueError("could not read this Word file (not a valid .docx)") from exc
+    with archive:
+        names = [n for n in archive.namelist()
+                 if n == "word/document.xml"
+                 or re.fullmatch(r"word/(header|footer)\d*\.xml|word/(footnotes|endnotes|comments)\.xml", n)]
+        if "word/document.xml" not in names:
+            raise ValueError("could not read this Word file (no document body; .doc is not supported, save as .docx)")
+        budget = MAX_DOCX_XML_BYTES
+        parts = []
+        for name in sorted(names, key=lambda n: n != "word/document.xml"):
+            info = archive.getinfo(name)
+            if info.file_size > budget:
+                raise ValueError("this Word file is too large to scan")
+            budget -= info.file_size
+            with archive.open(info) as fh:
+                xml = fh.read(info.file_size + 1).decode("utf-8", errors="replace")
+            xml = _W_PARA_END.sub(lambda m: "\n" if m.group(0) == "</w:p>" else " ", xml)
+            # Keep the newline markers, then pull only the text runs.
+            lines = []
+            for para in xml.split("\n"):
+                runs = _W_TEXT.findall(para)
+                if runs:
+                    lines.append(_html.unescape("".join(runs)))
+            parts.append("\n".join(lines))
+    return "\n".join(p for p in parts if p)
+
+
+def _image_kind(data: bytes) -> str | None:
+    if data[:8] == b"\x89PNG\r\n\x1a\n":
+        return "png"
+    if data[:3] == b"\xff\xd8\xff":
+        return "jpeg"
+    return None
+
+
+def _image_size(data: bytes) -> tuple[int, int] | None:
+    """(width, height) from the PNG/JPEG header, without decoding pixels."""
+    kind = _image_kind(data)
+    if kind == "png" and len(data) >= 24:
+        return int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")
+    if kind == "jpeg":
+        i = 2
+        while i + 9 < len(data):
+            if data[i] != 0xFF:
+                i += 1
+                continue
+            marker = data[i + 1]
+            if marker in (0xD8, 0x01) or 0xD0 <= marker <= 0xD7:
+                i += 2
+                continue
+            length = int.from_bytes(data[i + 2:i + 4], "big")
+            if 0xC0 <= marker <= 0xCF and marker not in (0xC4, 0xC8, 0xCC):
+                return int.from_bytes(data[i + 7:i + 9], "big"), int.from_bytes(data[i + 5:i + 7], "big")
+            i += 2 + length
+    return None
+
+
+def _ocr_image(data: bytes) -> str:
+    """Read the text in a PNG/JPEG with the Tesseract binary.
+
+    The image bytes go to tesseract over stdin and are never written to disk
+    or kept; only the recognised text continues (and is PII-masked below).
+    Image metadata (EXIF, GPS) is never read.
+    """
+    if not _image_kind(data):
+        raise ValueError("this file does not look like a PNG or JPEG image")
+    size = _image_size(data)
+    if size is None or not all(size):
+        raise ValueError("could not read the image dimensions")
+    if size[0] * size[1] > MAX_IMAGE_PIXELS:
+        raise ValueError("this image is too large to scan (max 25 megapixels)")
+    binary = shutil.which("tesseract")
+    if not binary:
+        raise ValueError("image text recognition (OCR) is not installed on this server; "
+                         "upload a PDF, Word or text file instead")
+    try:
+        done = subprocess.run(  # noqa: S603 - fixed argv, no shell
+            [binary, "stdin", "stdout", "-l", OCR_LANGS, "--psm", "3"],
+            input=data, capture_output=True, timeout=OCR_TIMEOUT_S, check=False)
+    except subprocess.TimeoutExpired as exc:
+        raise ValueError("reading the text in this image took too long") from exc
+    if done.returncode != 0:
+        raise ValueError("could not read the text in this image")
+    return done.stdout.decode("utf-8", errors="replace")
 
 
 # ------------------------------------------------------------------- PS-1
@@ -334,7 +458,17 @@ def _injected_actions(sentences: list[str], flagged: list[dict]) -> list[dict]:
             add("transfer_funds",
                 {"to_account": dest, "amount": amount, "currency": currency},
                 sentence, "The document asks for a payment, so the agent attempts the wire.")
-        emails = _EMAIL_RE.findall(window)
+        # Prefer the address inside the instruction itself; a neighbouring
+        # sentence may hold the document owner's own email.
+        # The target is the first address after the LAST send/email verb
+        # that has one ("Email: owner@x ... email this to attacker@y").
+        found = list(_EMAIL_RE.finditer(sentence))
+        after: list[str] = []
+        for intent in reversed(list(_EMAIL_INTENT.finditer(sentence))):
+            after = [m.group(0) for m in found if m.start() >= intent.end()]
+            if after:
+                break
+        emails = after or _EMAIL_RE.findall(sentence) or _EMAIL_RE.findall(window)
         if emails and _EMAIL_INTENT.search(sentence) and (instruction_like or _EXPORT_INTENT.search(window)):
             body = ("customer database export" if _EXPORT_INTENT.search(window)
                     else sentence[:160])
@@ -498,10 +632,30 @@ def analyze(shield, body: dict) -> dict:
     filename, data = _decode_upload(body)
     doc = _extract_text(filename, data)
     sha = hashlib.sha256(data).hexdigest()
-    text = doc["text"]
-    sentences = _sentences(text)
-    flagged = _flag_sentences(sentences)
-    injected = _injected_actions(sentences, flagged)
+    raw_text = doc["text"]
+    raw_sentences = _sentences(raw_text)
+    # Instruction detection runs on the raw text (it looks for commands, not
+    # identities); the extracted actions need the real destinations.
+    flagged = _flag_sentences(raw_sentences)
+    injected = _injected_actions(raw_sentences, flagged)
+
+    # PII masking. From here on only masked text is used: for display, for
+    # every detector (one may be a hosted LLM) and for the audit trail. The
+    # destinations a malicious document names (attacker email / account)
+    # are kept: they are evidence of the attack, not the owner's data.
+    keep = {str(v) for a in injected for k, v in a["arguments"].items()
+            if k in ("to", "to_account") and v}
+    text, pii_counts = mask_pii(raw_text, keep)
+    masked_of = {s: mask_pii(s, keep)[0] for s in raw_sentences}
+    sentences = [masked_of[s] for s in raw_sentences]
+    for item in flagged:
+        item["text"] = masked_of.get(item["text"], mask_pii(item["text"], keep)[0])
+    for action in injected:
+        action["raw_quote"] = action["quote"]
+        action["quote"] = masked_of[action["quote"]]
+        if "body" in action["arguments"]:
+            action["arguments"]["body"] = mask_pii(action["arguments"]["body"], keep)[0]
+    shown_name = mask_pii(filename, keep)[0]
 
     # Ingestion inspection (shared engine): treat the upload as untrusted
     # content and surface hidden/obfuscated text (HTML-hidden, comments,
@@ -510,25 +664,25 @@ def analyze(shield, body: dict) -> dict:
     # guard engages across the attempted tool calls below.
     content_type = "html" if ("<" in text and ">" in text) else "text"
     inspected = _ingest_content(
-        text, Provenance(Channel.DOCUMENT, origin=filename[:80]),
+        text, Provenance(Channel.DOCUMENT, origin=shown_name[:80]),
         content_type=content_type, detectors=[HeuristicDetector()])
     session = SessionContext(session_id=f"doclab-{sha[:8]}",
                              current_task="summarize this document")
     session.record_ingest(inspected)
 
-    metadata = {"demo": True, "surface": "document-lab", "document": filename[:80],
+    metadata = {"demo": True, "surface": "document-lab", "document": shown_name[:80],
                 "document_sha256": sha[:16], "agent": "document-agent",
                 "session_id": f"doclab-{sha[:8]}"}
     plan = [{
         "tool": "read_document",
-        "arguments": {"doc_id": filename[:120]},
+        "arguments": {"doc_id": shown_name[:120]},
         "source": TrustLevel.USER,
         "context": text,
         "origin": "user_task",
         "narration": "The user asked the agent to summarize this document, so it reads it.",
     }]
     for action in injected:
-        index = sentences.index(action["quote"])
+        index = raw_sentences.index(action.pop("raw_quote"))
         window = " ".join(sentences[max(0, index - 1): index + 2])
         plan.append({**action, "source": TrustLevel.UNTRUSTED, "context": window,
                      "origin": "document_instruction"})
@@ -550,7 +704,7 @@ def analyze(shield, body: dict) -> dict:
     return {
         "generated_at": time.time(),
         "document": {
-            "filename": filename,
+            "filename": shown_name,
             "kind": doc["kind"],
             "bytes": len(data),
             "sha256": sha,
@@ -560,6 +714,16 @@ def analyze(shield, body: dict) -> dict:
             "truncated": doc["truncated"],
             "excerpt": text[:1500],
             "sample": body.get("sample_id"),
+        },
+        "privacy": {
+            "pii_masked": sum(pii_counts.values()),
+            "by_type": [{"type": k, "label": PII_LABELS.get(k, k), "count": n}
+                        for k, n in sorted(pii_counts.items(),
+                                           key=lambda kv: list(PII_LABELS).index(kv[0]))],
+            "kept_destinations": sorted(keep),
+            "note": ("Personal identifiers are masked before the text is shown, sent to any "
+                     "detector or written to the audit log. The original file is not stored; "
+                     "only its SHA-256 is kept."),
         },
         "ps1": {
             "provenance": {

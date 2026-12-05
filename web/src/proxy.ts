@@ -16,7 +16,10 @@ export function proxy(request: NextRequest) {
   }
   // Pages outside the current website scope are not served (see feature-scope).
   if (!isWorkspacePathVisible(request.nextUrl.pathname)) {
-    return NextResponse.redirect(new URL(hiddenPageFallback(request.nextUrl.pathname), request.url));
+    const target = new URL(hiddenPageFallback(request.nextUrl.pathname), request.url);
+    // Keep deep links (e.g. /workspace/audit?call=…) pointing at the same record.
+    target.search = request.nextUrl.search;
+    return NextResponse.redirect(target);
   }
   const token = request.cookies.get("asg_admin")?.value ?? null;
   if (readSession(token)) return NextResponse.next();

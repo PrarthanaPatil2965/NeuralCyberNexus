@@ -203,6 +203,14 @@ def redact_and_truncate(value: Any, redact_keys: set[str],
     return _truncate(_redact_value(value, redact_keys, normalized), flag)
 
 
+def _mask_context(text: str) -> str:
+    from ..pii import mask_pii
+    try:
+        return mask_pii(text)[0]
+    except Exception:  # noqa: BLE001 - masking must never block the audit write
+        return text
+
+
 def _entry_for_result(result: EnforcementResult,
                       redact_keys: set[str], normalized: set[str]) -> dict:
     """The canonical audit entry dict every sink persists.
@@ -219,7 +227,10 @@ def _entry_for_result(result: EnforcementResult,
         "parent_id": result.call.parent_id,
         "tool": result.call.tool_name,
         "arguments": clean(result.call.arguments),
-        "context": clean(result.call.context or ""),
+        # Context is free text (a message, a document): personal identifiers
+        # are masked before it is persisted. Arguments keep their values
+        # (an exfiltration target is evidence) but still get key redaction.
+        "context": clean(_mask_context(result.call.context or "")),
         "source": result.call.source.value,
         "decision": result.decision.value,
         "fail_closed": result.fail_closed,

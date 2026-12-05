@@ -582,6 +582,13 @@ export interface DocumentAnalysis {
     excerpt: string;
     sample: string | null;
   };
+  /** PII masking applied before display, detection and audit. Absent on older gateways. */
+  privacy?: {
+    pii_masked: number;
+    by_type: Array<{ type: string; label: string; count: number }>;
+    kept_destinations: string[];
+    note: string;
+  };
   ps1: {
     provenance: { source: string; reason: string };
     detection: {

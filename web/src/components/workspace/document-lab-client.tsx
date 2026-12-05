@@ -9,6 +9,7 @@ import {
   FileText,
   Fingerprint,
   Loader2,
+  LockKeyhole,
   ScanSearch,
   ShieldCheck,
   Upload,
@@ -44,7 +45,7 @@ import {
 } from "@/components/workspace/ui";
 import { SHOW_CODE_FIX_STAGE, isWorkspacePathVisible } from "@/lib/feature-scope";
 
-const ACCEPT = ".pdf,.txt,.md,.html,.htm,.eml,.csv,.json,.log,.xml";
+const ACCEPT = ".pdf,.docx,.png,.jpg,.jpeg,.txt,.md,.html,.htm,.eml,.csv,.json,.log,.xml";
 const DEFAULT_MAX_BYTES = 2 * 1024 * 1024;
 // C19: matches the proxy budget (300 s) for a cold first run.
 const ANALYZE_TIMEOUT_MS = 300_000;
@@ -185,14 +186,14 @@ export function DocumentLabClient() {
         description={
           SHOW_CODE_FIX_STAGE
             ? "AgentShield decides every action the document tries to make an agent take, before any tool runs. When it blocks an attack on a governed tool, it traces the attack to that tool's code: PatchProof proves the weakness with a real exploit, patches it and verifies the fix. Every step below is computed live by the gateway."
-            : "AgentShield extracts the text of a PDF or text file, flags suspicious instructions, email addresses, URLs and money-transfer requests (English and Indian languages), and decides every action the document tries to make an agent take, with the reasons. Every step below is computed live by the gateway."
+            : "AgentShield extracts the text of a PDF, Word file, image (OCR) or text file, masks personal identifiers (Aadhaar, PAN, phone, email, bank and card numbers), flags suspicious instructions, email addresses, URLs and money-transfer requests (English and Indian languages), and decides every action the document tries to make an agent take, with the reasons. Every step below is computed live by the gateway."
         }
       />
 
       <Card>
         <CardHead
           title="1 · Choose a document"
-          subtitle={`PDF or text, up to ${formatBytes(maxBytes)}. The file is read on the gateway and never executed.`}
+          subtitle={`PDF, Word (.docx), image (.png/.jpg) or text, up to ${formatBytes(maxBytes)}. Read on the gateway, never executed or stored; personal details are masked.`}
           icon={Upload}
         />
         <CardBody>
@@ -586,6 +587,7 @@ function DocumentView({ result }: { result: DocumentAnalysis }) {
   const phrases = ps1.detection.flagged.map((f) => f.text);
   const parts = highlight(doc.excerpt, phrases);
   const concealed = [...(ing?.hidden_segments ?? []), ...(ing?.decoded_segments ?? [])];
+  const privacy = result.privacy;
   return (
     <Card id="doclab-document" className="ws-anchor">
       <CardHead
@@ -594,9 +596,45 @@ function DocumentView({ result }: { result: DocumentAnalysis }) {
         subtitle="What a person sees, what was hidden in it, and what the agent is actually given"
       />
       <CardBody>
+        {privacy ? (
+          <div className={cn("ws-doclab-privacy", privacy.pii_masked > 0 && "has-pii")}>
+            <LockKeyhole className="h-4 w-4" />
+            <div>
+              <strong>
+                {privacy.pii_masked > 0
+                  ? `${formatNumber(privacy.pii_masked)} personal detail${privacy.pii_masked === 1 ? "" : "s"} masked`
+                  : "No personal identifiers found"}
+              </strong>
+              {privacy.by_type.length ? (
+                <span className="ws-doclab-privacy-types">
+                  {privacy.by_type.map((t) => (
+                    <span key={t.type} className="ws-badge">
+                      {t.label} × {t.count}
+                    </span>
+                  ))}
+                </span>
+              ) : null}
+              <p>
+                {privacy.note}
+                {privacy.kept_destinations.length
+                  ? ` Left visible as attack evidence: ${privacy.kept_destinations.join(", ")}.`
+                  : ""}
+              </p>
+            </div>
+          </div>
+        ) : null}
         <div className="ws-doclab-docview">
           <div>
-            <p className="ws-label">The document {doc.kind === "pdf" ? "(text layer, including white text)" : ""}</p>
+            <p className="ws-label">
+              The document{" "}
+              {doc.kind === "pdf"
+                ? "(text layer, including white text)"
+                : doc.kind === "png" || doc.kind === "jpeg" || doc.kind === "jpg"
+                  ? "(text read from the image by OCR)"
+                  : doc.kind === "docx"
+                    ? "(Word body, headers, footers and comments)"
+                    : ""}
+            </p>
             <pre className="ws-doclab-doctext">
               {parts.map((part, index) =>
                 part.marked ? (
