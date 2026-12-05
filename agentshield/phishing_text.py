@@ -244,6 +244,30 @@ EXPLAIN: dict[str, dict[str, str]] = {
         "simple": "An unusual website ending ({tld}).",
         "simple_hi": "असामान्य वेबसाइट एंडिंग ({tld})।",
     },
+    "family_new_number": {
+        "en": "It claims to be your child or parent writing from a new or borrowed phone. Scammers use this story so you cannot check by calling the old number.",
+        "hi": "यह आपका बच्चा या माता-पिता होने का दावा करता है जो नए या उधार के फ़ोन से लिख रहा है। ठग यह कहानी इसलिए बनाते हैं ताकि आप पुराने नंबर पर कॉल करके जाँच न कर सकें।",
+        "simple": "\"New number\" from family? Call their old number first.",
+        "simple_hi": "परिवार का \"नया नंबर\"? पहले पुराने नंबर पर कॉल करें।",
+    },
+    "crypto_doubling": {
+        "en": "It promises to send back more crypto than you send (a 'giveaway' or 'airdrop'). Crypto sent to a stranger's wallet never comes back.",
+        "hi": "यह वादा करता है कि आप जितना क्रिप्टो भेजेंगे उससे ज़्यादा वापस मिलेगा ('गिववे' या 'एयरड्रॉप')। किसी अनजान वॉलेट में भेजा क्रिप्टो कभी वापस नहीं आता।",
+        "simple": "Send crypto, get double back? It is always a scam.",
+        "simple_hi": "क्रिप्टो भेजो, दोगुना पाओ? यह हमेशा धोखा होता है।",
+    },
+    "investment_group": {
+        "en": "It invites you to a VIP or private stock-tips / trading group or promises 'sure-shot' calls. SEBI-registered advisers do not sell guaranteed tips in chat groups.",
+        "hi": "यह आपको VIP या प्राइवेट स्टॉक-टिप्स / ट्रेडिंग ग्रुप में बुलाता है या 'पक्के' टिप्स का वादा करता है। SEBI-पंजीकृत सलाहकार चैट ग्रुप में गारंटी वाले टिप्स नहीं बेचते।",
+        "simple": "A \"VIP\" trading tips group. These usually take your money and vanish.",
+        "simple_hi": "\"VIP\" ट्रेडिंग टिप्स ग्रुप। ये अक्सर पैसा लेकर गायब हो जाते हैं।",
+    },
+    "customs_release_fee": {
+        "en": "It says a gift or parcel is held at customs or the airport until you pay a fee. Customs never asks you to pay into a person's account, and online 'friends' who send gifts are a known scam.",
+        "hi": "यह कहता है कि गिफ्ट या पार्सल कस्टम या एयरपोर्ट पर रुका है और फ़ीस भरने पर ही मिलेगा। कस्टम कभी किसी व्यक्ति के खाते में पैसे नहीं मँगवाता, और गिफ्ट भेजने वाले ऑनलाइन 'दोस्त' एक जाना-माना धोखा हैं।",
+        "simple": "A \"gift stuck at customs\" fee. Do not pay.",
+        "simple_hi": "\"कस्टम में रुका गिफ्ट\" वाली फ़ीस। भुगतान न करें।",
+    },
     "known_phishing_url": {
         "en": "This link is on the public {feed} list of known phishing or malware links (snapshot from {date}). Do not open it.",
         "hi": "यह लिंक ज्ञात फ़िशिंग या मैलवेयर लिंक की सार्वजनिक {feed} सूची में है ({date} की सूची)। इसे न खोलें।",
@@ -337,6 +361,22 @@ SCAM_SUMMARIES: dict[str, dict[str, str]] = {
         "en": "This looks like a fake disconnection warning trying to scare you into calling a scammer, paying, or installing a remote-access app.",
         "hi": "यह नकली कनेक्शन-कटने की चेतावनी लगती है, जो डराकर आपसे ठग को कॉल, भुगतान या रिमोट-एक्सेस ऐप इंस्टॉल करवाना चाहती है।",
     },
+    "family_impersonation": {
+        "en": "This looks like someone pretending to be your child or parent on a 'new number' so they can ask you for money.",
+        "hi": "यह कोई 'नए नंबर' से आपका बच्चा या माता-पिता बनकर पैसे माँगने की कोशिश लगती है।",
+    },
+    "crypto_giveaway": {
+        "en": "This looks like a fake crypto giveaway: you send coins and nothing comes back.",
+        "hi": "यह नकली क्रिप्टो गिववे लगता है: आप कॉइन भेजेंगे और कुछ वापस नहीं आएगा।",
+    },
+    "investment_tip": {
+        "en": "This looks like a fake investment or stock-tips scheme promising returns no real investment can guarantee.",
+        "hi": "यह नकली निवेश या स्टॉक-टिप्स योजना लगती है, जो ऐसे मुनाफ़े का वादा करती है जिसकी कोई असली निवेश गारंटी नहीं दे सकता।",
+    },
+    "romance_customs": {
+        "en": "This looks like a 'gift stuck at customs' scam, often run by an online friend or a fake customs officer, to collect release fees.",
+        "hi": "यह 'कस्टम में रुका गिफ्ट' वाला धोखा लगता है, जो अक्सर कोई ऑनलाइन दोस्त या नकली कस्टम अधिकारी फ़ीस वसूलने के लिए करता है।",
+    },
     "job_task": {
         "en": "This looks like a fake job or 'task' offer that will ask you to pay fees or deposit money before you are ever paid.",
         "hi": "यह नकली नौकरी या 'टास्क' ऑफ़र लगता है, जो कमाई से पहले आपसे फ़ीस या पैसे जमा करवाएगा।",
@@ -397,6 +437,30 @@ SCAM_STEPS: dict[str, dict[str, str]] = {
         "detail": "Look up your bill in the provider's official app or website and call the helpline printed on your bill, not a number from the message. Do not install apps they suggest.",
         "title_hi": "सीधे अपनी कंपनी से जाँचें",
         "detail_hi": "बिल कंपनी के ऑफ़िशियल ऐप/वेबसाइट पर देखें और बिल पर छपे हेल्पलाइन नंबर पर कॉल करें, मैसेज वाले नंबर पर नहीं। उनके बताए ऐप इंस्टॉल न करें।",
+    },
+    "family_impersonation": {
+        "title": "Call the old number before sending anything",
+        "detail": "Call your family member on the number you already have, or ask a question only they would know. Do not send money to a new number or a 'friend's account'.",
+        "title_hi": "कुछ भेजने से पहले पुराने नंबर पर कॉल करें",
+        "detail_hi": "परिवार के सदस्य को उस नंबर पर कॉल करें जो आपके पास पहले से है, या ऐसा सवाल पूछें जो सिर्फ़ वही जानते हों। नए नंबर या 'दोस्त के खाते' में पैसे न भेजें।",
+    },
+    "crypto_giveaway": {
+        "title": "Never send crypto to get more back",
+        "detail": "No exchange, company or celebrity doubles crypto you send. Transfers cannot be reversed. Ignore the offer and report the account.",
+        "title_hi": "ज़्यादा पाने के लिए कभी क्रिप्टो न भेजें",
+        "detail_hi": "कोई एक्सचेंज, कंपनी या सेलिब्रिटी भेजा गया क्रिप्टो दोगुना नहीं करता। ट्रांसफर वापस नहीं होते। ऑफ़र को अनदेखा करें और अकाउंट रिपोर्ट करें।",
+    },
+    "investment_tip": {
+        "title": "Invest only through registered channels",
+        "detail": "Check any adviser on the SEBI website before paying. Do not deposit money into apps or accounts shared in WhatsApp or Telegram groups.",
+        "title_hi": "सिर्फ़ पंजीकृत माध्यम से निवेश करें",
+        "detail_hi": "भुगतान से पहले सलाहकार को SEBI की वेबसाइट पर जाँचें। WhatsApp या Telegram ग्रुप में दिए ऐप या खातों में पैसे जमा न करें।",
+    },
+    "romance_customs": {
+        "title": "Customs never collects fees by message",
+        "detail": "Do not pay any 'customs', 'clearance' or 'release' fee asked for by message or by an online friend. Real duty is paid on the courier's official site or at the counter.",
+        "title_hi": "कस्टम कभी मैसेज से फ़ीस नहीं लेता",
+        "detail_hi": "मैसेज या ऑनलाइन दोस्त के कहने पर कोई 'कस्टम', 'क्लीयरेंस' या 'रिलीज़' फ़ीस न भरें। असली ड्यूटी कूरियर की ऑफ़िशियल साइट या काउंटर पर भरी जाती है।",
     },
     "job_task": {
         "title": "Never pay to get a job",

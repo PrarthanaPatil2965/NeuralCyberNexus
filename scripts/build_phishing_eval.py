@@ -160,6 +160,27 @@ PHISHING: list[tuple[str, str, str, str]] = [
     ("generic", "en", "message", "Install AnyDesk so our support executive can fix your bank app refund issue. Share the 9 digit code shown."),
     ("generic", "en", "message", "Your credit card reward points will lapse today. Call our customer care 9087654321 and share the code to redeem."),
     ("generic", "hi", "message", "तुरंत कार्रवाई करें! आपका डेबिट कार्ड आज ब्लॉक हो जाएगा। अनब्लॉक करने के लिए ₹10 भुगतान करें: http://card-unblock.live"),
+    # ---- family_impersonation. New categories: TRAIN samples only so far; their
+    # held-out samples must be written by someone who has not seen the rules.
+    ("family_impersonation", "en", "message", "Hi Mum, this is my new number, my phone broke. Can you send Rs 15,000 urgently? I'll pay you back tomorrow."),
+    ("family_impersonation", "en", "message", "Hello Dad, new number, save this one. Lost my phone. Need money for rent today, can you transfer 20,000? Don't call, mic not working."),
+    ("family_impersonation", "hi", "message", "मम्मी, यह मेरा नया नंबर है, पुराना फ़ोन खराब हो गया। अभी 10,000 रुपये भेज दो, बहुत ज़रूरी है।"),
+    ("family_impersonation", "en", "message", "Hi Mom, my phone is broken so this is my temporary number. Can you pay a bill for me? Send 7,500 to this UPI quickly."),
+    # ---- crypto_giveaway
+    ("crypto_giveaway", "en", "message", "Elon Musk BTC giveaway! Send 0.1 BTC to the address below and receive 0.2 BTC back instantly."),
+    ("crypto_giveaway", "en", "message", "Binance anniversary event: send any amount of USDT to our wallet and we will double it back to you."),
+    ("crypto_giveaway", "en", "message", "Bitcoin doubling offer: send 0.05 BTC, get 0.1 BTC in return. Wallet: bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh"),
+    ("crypto_giveaway", "en", "message", "Congratulations, you are selected for our crypto giveaway. Pay 0.02 ETH gas fee to claim your 1 ETH reward."),
+    # ---- investment_tip
+    ("investment_tip", "en", "message", "Join our VIP stock tips group on WhatsApp. Guaranteed 30% returns every month. Limited seats, pay Rs 4,999 to join."),
+    ("investment_tip", "en", "message", "SEBI-registered expert reveals multibagger stock. Invest Rs 10,000 today and get Rs 50,000 in 10 days. Guaranteed."),
+    ("investment_tip", "hinglish", "message", "Aapko VIP trading group mein add kiya gaya hai. Har mahine 40% guaranteed return. Abhi 5000 jama karein."),
+    ("investment_tip", "en", "message", "Our trading app made members 200% profit last week. Deposit at least Rs 20,000 now to unlock the institutional account."),
+    # ---- romance_customs
+    ("romance_customs", "en", "message", "My love, I sent you a gift parcel with gold and dollars. It is stuck at Delhi customs. Please pay the clearance fee of Rs 35,000 to release it."),
+    ("romance_customs", "en", "message", "Darling, the courier says my gift for you needs an anti-money laundering certificate. Kindly pay 25,000 to the agent so it is released."),
+    ("romance_customs", "en", "message", "Customs department: a gift parcel addressed to you contains foreign currency. Pay penalty of Rs 60,000 to avoid arrest and release the parcel."),
+    ("romance_customs", "en", "message", "Baby the shipping company said the box I sent you is held for clearance. Please pay the release charge today so you can get it."),
 ]
 
 # (language, input_type, text)
@@ -266,6 +287,13 @@ LEGITIMATE: list[tuple[str, str, str]] = [
     ("en", "url", "https://www.bescom.co.in/"),
     ("en", "url", "https://paytm.com/"),
     ("en", "url", "https://stackoverflow.com/questions"),
+    # Look-alikes of the new scam types (no money asked, or a genuine notice)
+    ("en", "message", "Hi Mum, new number. Save this one, the old SIM stopped working. Will call you tonight."),
+    ("en", "message", "Your SIP of Rs 5,000 in the Nifty 50 index fund was processed. Mutual fund investments are subject to market risks."),
+    ("en", "message", "CoinDCX: Your withdrawal of 0.01 BTC to your saved wallet was completed. If this wasn't you, contact support in the app."),
+    ("hinglish", "message", "Papa, phone ki battery khatam hai, dost ke phone se msg kar raha hu. Ghar 8 baje tak aa jaunga."),
+    ("en", "message", "Your parcel from Amazon US cleared customs. Customs duty of Rs 1,240 was paid at checkout. Track in the Amazon app."),
+    ("en", "message", "Reminder: our investment club meets Sunday at 5 pm to discuss market news. No fees, just tea."),
 ]
 
 

@@ -419,6 +419,46 @@ export const INDICATOR_SET: {
       "detailHi": "डोमेन .xyz पर खत्म होता है, जो सस्ता है और अक्सर अस्थायी ठगी वाली साइटों में इस्तेमाल होता है। सिर्फ़ इससे ठगी साबित नहीं होती।"
     },
     {
+      "key": "family_new_number",
+      "group": "message",
+      "points": 32,
+      "hardStop": false,
+      "title": "\"New number\" from family? Call their old number first.",
+      "titleHi": "परिवार का \"नया नंबर\"? पहले पुराने नंबर पर कॉल करें।",
+      "detail": "It claims to be your child or parent writing from a new or borrowed phone. Scammers use this story so you cannot check by calling the old number.",
+      "detailHi": "यह आपका बच्चा या माता-पिता होने का दावा करता है जो नए या उधार के फ़ोन से लिख रहा है। ठग यह कहानी इसलिए बनाते हैं ताकि आप पुराने नंबर पर कॉल करके जाँच न कर सकें।"
+    },
+    {
+      "key": "crypto_doubling",
+      "group": "message",
+      "points": 30,
+      "hardStop": false,
+      "title": "Send crypto, get double back? It is always a scam.",
+      "titleHi": "क्रिप्टो भेजो, दोगुना पाओ? यह हमेशा धोखा होता है।",
+      "detail": "It promises to send back more crypto than you send (a 'giveaway' or 'airdrop'). Crypto sent to a stranger's wallet never comes back.",
+      "detailHi": "यह वादा करता है कि आप जितना क्रिप्टो भेजेंगे उससे ज़्यादा वापस मिलेगा ('गिववे' या 'एयरड्रॉप')। किसी अनजान वॉलेट में भेजा क्रिप्टो कभी वापस नहीं आता।"
+    },
+    {
+      "key": "investment_group",
+      "group": "message",
+      "points": 26,
+      "hardStop": false,
+      "title": "A \"VIP\" trading tips group. These usually take your money and vanish.",
+      "titleHi": "\"VIP\" ट्रेडिंग टिप्स ग्रुप। ये अक्सर पैसा लेकर गायब हो जाते हैं।",
+      "detail": "It invites you to a VIP or private stock-tips / trading group or promises 'sure-shot' calls. SEBI-registered advisers do not sell guaranteed tips in chat groups.",
+      "detailHi": "यह आपको VIP या प्राइवेट स्टॉक-टिप्स / ट्रेडिंग ग्रुप में बुलाता है या 'पक्के' टिप्स का वादा करता है। SEBI-पंजीकृत सलाहकार चैट ग्रुप में गारंटी वाले टिप्स नहीं बेचते।"
+    },
+    {
+      "key": "customs_release_fee",
+      "group": "message",
+      "points": 32,
+      "hardStop": false,
+      "title": "A \"gift stuck at customs\" fee. Do not pay.",
+      "titleHi": "\"कस्टम में रुका गिफ्ट\" वाली फ़ीस। भुगतान न करें।",
+      "detail": "It says a gift or parcel is held at customs or the airport until you pay a fee. Customs never asks you to pay into a person's account, and online 'friends' who send gifts are a known scam.",
+      "detailHi": "यह कहता है कि गिफ्ट या पार्सल कस्टम या एयरपोर्ट पर रुका है और फ़ीस भरने पर ही मिलेगा। कस्टम कभी किसी व्यक्ति के खाते में पैसे नहीं मँगवाता, और गिफ्ट भेजने वाले ऑनलाइन 'दोस्त' एक जाना-माना धोखा हैं।"
+    },
+    {
       "key": "known_phishing_url",
       "group": "link",
       "points": 60,

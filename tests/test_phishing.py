@@ -123,7 +123,27 @@ RULE_SAMPLES = {
     "spoofed_sender_domain": "Mail from support@sbi-alerts.com about your card.",
     "header_reply_mismatch": "From: Accounts <accounts@tatasteel.com>\nReply-To: finance.tata@gmail.com\nPlease pay.",
     "header_auth_fail": "Authentication-Results: mx.google.com; spf=fail smtp.mailfrom=bank.com",
+    "family_new_number": "Hi Mum, this is my new number, my old phone broke.",
+    "crypto_doubling": "Send 0.1 BTC and receive 0.2 BTC back.",
+    "investment_group": "Join our VIP stock tips group today.",
+    "customs_release_fee": "Your gift parcel is stuck at Delhi customs, pay the clearance fee.",
 }
+
+
+@pytest.mark.parametrize("message,scam", [
+    ("Hi Dad, new number, my phone broke. Please send 20,000 urgently.", "family_impersonation"),
+    ("Bitcoin giveaway: send 0.05 BTC, get 0.1 BTC back.", "crypto_giveaway"),
+    ("Join our VIP trading group. Guaranteed 30% returns every month.", "investment_tip"),
+    ("Darling, my gift box is held at customs. Please pay 25,000 release fee.", "romance_customs"),
+])
+def test_new_scam_types_reach_high(message, scam):
+    result = run(message)
+    assert result["scam_type"] == scam and result["risk_score"] >= 50
+
+
+def test_new_number_without_money_is_not_high():
+    # Real family texts look like this; only a money request makes it High.
+    assert run("Hi Mum, new number. Save this one, the old SIM stopped working.")["risk_score"] < 50
 
 
 @pytest.mark.parametrize("key,message", sorted(RULE_SAMPLES.items()))
@@ -633,9 +653,12 @@ def test_labelled_dataset_shape():
     assert len(indian) >= 60
     heldout = [r for r in records if r["split"] == "heldout"]
     assert 0.45 <= len(heldout) / len(records) <= 0.55
+    # Held-out for these must come from someone who has not seen their rules;
+    # remove a type from this set when its held-out samples land.
+    awaiting_heldout = {"family_impersonation", "crypto_giveaway", "investment_tip", "romance_customs"}
     for scam in {r["scam_type"] for r in records if r["label"] == "phishing"}:
         splits = {r["split"] for r in records if r["scam_type"] == scam}
-        assert splits == {"train", "heldout"}, scam
+        assert splits == ({"train"} if scam in awaiting_heldout else {"train", "heldout"}), scam
     assert not any(".example" in r["text"] for r in records)
     assert len({r["id"] for r in records}) == len(records)
 

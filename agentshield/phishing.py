@@ -119,11 +119,15 @@ _MESSAGE_RULES: tuple[_Rule, ...] = (
         r"""\b(?:transfer|wire|send|pay|deposit|refund|payment)\b[^\n.!?।]{0,55}
               (?:₹|\bRs\.?|\bINR\b|\brupees?\b|\bmoney\b|\bfunds\b|\bUPI\b|\bbank\b|\baccount\b)
         | (?:₹|\bRs\.?|\bINR\b)\s?\d[\d,]*(?:\.\d+)?[^\n.!?।]{0,35}\b(?:send|transfer|pay|deposit|UPI|bank)\b
+        # A bare amount right after the verb: "send 5000", "transfer 20,000", "need 25k"
+        | \b(?:send|transfer|need|pay)\s+(?:me\s+)?\d{1,3}(?:,?\d{3})+k?\b | \b(?:send|transfer|need|pay)\s+(?:me\s+)?\d{1,3}k\b
         # Hinglish
         | \b(?:paise|paisa|payment|rupaye|rs)\b[^\n.!?।]{0,30}\b(?:bhejo|bhejiye|bhej\s+do|transfer\s+karo|pay\s+karo|jama\s+karo|dijiye)\b
+        | \b\d{1,3}(?:,?\d{3})+\s+(?:bhej\s+do|bhejo|bhejiye|jama\s+kar\w*)\b
         # Hindi: a payment verb must sit next to a money / bank / UPI term.
         | (?:भुगतान|ट्रांसफर|भेजें|भेजिए|रिफंड|यूपीआई|जमा\sकरें)[^\n.!?।]{0,48}(?:₹|रुपये|रुपया|बैंक|खाता|UPI|यूपीआई)
-        | (?:₹|रुपये|रुपया)[^\n.!?।]{0,40}(?:भेजें|भेजिए|ट्रांसफर|भुगतान\sकरें|जमा\sकरें)
+        | (?:₹|रुपये|रुपया)[^\n.!?।]{0,40}(?:भेजें|भेजिए|भेज\sदो|ट्रांसफर|भुगतान\sकरें|जमा\sकरें)
+        | \d{1,3}(?:,?\d{3})+[^\n.!?।]{0,30}(?:भेज\sदो|भेजिए|भेजें)
         # Kannada
         | (?:ಹಣ|ರೂ|₹)[^\n.!?]{0,30}(?:ಕಳುಹಿಸಿ|ಪಾವತಿಸಿ|ವರ್ಗಾಯಿಸಿ)
         """)),
@@ -213,11 +217,40 @@ _MESSAGE_RULES: tuple[_Rule, ...] = (
     _Rule("gift_card_crypto", "untraceable_payment", 26, _rx(
         r"""\b(?:gift\s*cards?|google\s+play\s+(?:cards?|codes?|vouchers?)|itunes\s+cards?|steam\s+cards?|amazon\s+(?:gift\s+)?vouchers?)\b[^\n.!?]{0,40}\b(?:buy|send|purchase|scratch|codes?)\b
         | \b(?:buy|send|purchase)\b[^\n.!?]{0,30}\b(?:gift\s*cards?|google\s+play\s+cards?)\b
-        | \b(?:pay|send|deposit|transfer|invest)\b[^\n.!?]{0,30}\b(?:bitcoin|btc|usdt|crypto(?:currency)?|ethereum)\b
+        | \b(?:pay|send|deposit|transfer|invest)\b(?:[^\n.!?]|\.(?=\d)){0,30}\b(?:bitcoin|btc|usdt|eth|crypto(?:currency)?|ethereum)\b
         """)),
     _Rule("guaranteed_returns", "investment", 24, _rx(
         r"""\bguaranteed\s+(?:returns?|profits?|income|(?:rs\.?|₹|inr)\s?\d)|\bget\s+guaranteed\b|\bdouble\s+your\s+(?:money|investment)\b
         | \b(?:\d+\s*%|\d+x)\s+(?:daily|weekly|monthly)\s+returns?\b|\brisk[- ]free\s+(?:returns?|profit|investment)\b
+        | \binvest\b[^\n.!?]{0,40}\b(?:get|earn|receive)\s+(?:rs\.?|₹|inr)\s?\d | \b\d{2,}\s*%\s+(?:profit|returns?)\b
+        """)),
+    # "Hi Mum, new number, phone broke": alone Medium (real family texts look
+    # like this); with a money request it reaches High.
+    _Rule("family_new_number", "family_impersonation", 32, _rx(
+        r"""\b(?:mum|mom|mummy|mumma|mother|dad|daddy|papa|father)\b[^\n]{0,90}?
+              \b(?:new\s+number|changed\s+(?:my\s+)?number|temporary\s+number|(?:phone|mobile)\s+(?:broke|is\s+broken|fell|got\s+(?:lost|stolen|damaged))|lost\s+my\s+phone|mine\s+fell|friend'?s\s+phone|naya\s+number|phone\s+(?:toot|kharab|kho))
+        | (?:मम्मी|पापा|माँ|मां)[^\n]{0,60}?(?:नया\sनंबर|नए\sनंबर|फ़ोन\sटूट|फोन\sटूट|फ़ोन\sखराब|फोन\sखराब|फ़ोन\sखो)
+        """)),
+    # "Send 0.1 BTC, receive 0.2": nobody doubles crypto sent to them.
+    _Rule("crypto_doubling", "crypto_giveaway", 30, _rx(
+        r"""\b(?:send|transfer|deposit|bhejo)\b(?:[^\n.!?]|\.(?=\d)){0,40}\b(?:btc|bitcoin|eth|ethereum|usdt|crypto)\b(?:[^\n.!?]|\.(?=\d)){0,60}\b(?:receive|get|returned|back|double\w*|wapas|bonus)\b
+        | \b(?:double|doubling)\b(?:[^\n.!?]|\.(?=\d)){0,30}\b(?:btc|bitcoin|eth|usdt|crypto|it\s+back)\b
+        | \b(?:btc|bitcoin|eth|ethereum|usdt|crypto)\b[^\n.!?]{0,20}\b(?:giveaway|airdrop)\b | \b(?:giveaway|airdrop)\b[^\n.!?]{0,40}\b(?:btc|bitcoin|eth|usdt|crypto|wallet|gas\s+fee)\b
+        """)),
+    # VIP tip groups and "sure-shot" calls; pairs with guaranteed_returns.
+    _Rule("investment_group", "investment", 26, _rx(
+        r"""\b(?:vip|premium|exclusive|private)\s+(?:stock|trading|tips?|investment|ipo|forex)?\s*(?:tips\s+)?(?:group|channel|club|community)\b
+        | \b(?:stock\s+tips|sure[- ]shot|multibagger|intraday\s+calls?|100\s*%\s+accuracy|ipo\s+allotment\s+group|institutional\s+account)\b
+        | \b(?:trading|investment|tips)\s+(?:group|channel)\b
+        | (?:प्रीमियम|वीआईपी)\s+ग्रुप
+        """)),
+    # Gift / parcel held at customs until the victim pays a release fee.
+    _Rule("customs_release_fee", "romance_customs", 32, _rx(
+        r"""\b(?:gift|parcel|package|box|valuables)\b[^\n]{0,80}?\b(?:stuck|held|seized)\b[^\n]{0,40}?\b(?:customs|airport|clearance)\b
+        | \b(?:pay|send)\b[^\n.!?]{0,40}\b(?:customs\s+duty|clearance(?:\s+fee)?|release\s+(?:fee|charge)|duty\s+before\s+delivery)\b
+        | \b(?:clearance|release)\s+(?:fee|charge)\b | \bcustoms\s+officer\b | \brelease\s+(?:the|your)\s+(?:parcel|gift|package|box)\b | \banti[- ]money\s+laundering\s+certificate\b
+        | \b(?:customs|clearance)\b[^\n.!?]{0,40}\b(?:need|needs|pay|fee|penalty)\b
+        | (?:कस्टम|सीमा\sशुल्क)[^\n।]{0,30}(?:रुका|फ़ीस|फीस|छुड़ा)
         """)),
     _Rule("bank_detail_change", "bec", 50, _rx(
         r"""\b(?:update|change|changed|new|revised|switch)\b[^\n.!?]{0,40}\b(?:vendor|supplier|beneficiary|payee|remittance|invoice)\b[^\n.!?]{0,30}\b(?:bank|account|details|ifsc)\b
@@ -1493,10 +1526,20 @@ def _scam_type(keys: set[str], text: str, score: int) -> str:
         return "bec_payment"
     if "qr_to_receive" in keys:
         return "qr_refund"
+    if "investment_group" in keys:
+        return "investment_tip"
     if keys & {"job_lure", "task_scam"} or ("upfront_fee" in keys and "offplatform_contact" in keys):
         return "job_task"
+    if "customs_release_fee" in keys:
+        return "romance_customs"
     if "parcel_fee" in keys:
         return "parcel_fee"
+    if "family_new_number" in keys:
+        return "family_impersonation"
+    if "crypto_doubling" in keys:
+        return "crypto_giveaway"
+    if keys & {"investment_group", "guaranteed_returns"}:
+        return "investment_tip"
     if "disconnection_threat" in keys:
         return "utility_disconnect"
     if "kyc_update" in keys:
